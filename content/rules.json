@@ -6,7 +6,7 @@
     "firstArrivalTick": 120,
     "arrivalMinTicks": 720,
     "arrivalMaxTicks": 1200,
-    "menu": [],
+    "menu": ["screwdriver", "cuba-libre", "gin-and-tonic", "tequila-shot", "draft-beer"],
     "barOpenMinute": 1260,
     "barMinutesPerSecond": 1
   },

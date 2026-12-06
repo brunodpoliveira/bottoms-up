@@ -1,1 +1,10 @@
-[]
+[
+  { "id": "vodka", "name": "Vodka", "kind": "spirit", "abvPermille": 400, "flowTenthsMlPerSec": 200, "priceCentsPerLitre": 2000 },
+  { "id": "rum", "name": "Rum", "kind": "spirit", "abvPermille": 400, "flowTenthsMlPerSec": 200, "priceCentsPerLitre": 2000 },
+  { "id": "gin", "name": "Gin", "kind": "spirit", "abvPermille": 400, "flowTenthsMlPerSec": 200, "priceCentsPerLitre": 2200 },
+  { "id": "tequila", "name": "Tequila", "kind": "spirit", "abvPermille": 400, "flowTenthsMlPerSec": 200, "priceCentsPerLitre": 2500 },
+  { "id": "orange-juice", "name": "Orange Juice", "kind": "juice", "abvPermille": 0, "flowTenthsMlPerSec": 350, "priceCentsPerLitre": 300 },
+  { "id": "cola", "name": "Cola", "kind": "mixer", "abvPermille": 0, "flowTenthsMlPerSec": 500, "priceCentsPerLitre": 200 },
+  { "id": "tonic", "name": "Tonic Water", "kind": "mixer", "abvPermille": 0, "flowTenthsMlPerSec": 500, "priceCentsPerLitre": 300 },
+  { "id": "beer", "name": "Draft Beer", "kind": "beer", "abvPermille": 50, "flowTenthsMlPerSec": 500, "priceCentsPerLitre": 600 }
+]
