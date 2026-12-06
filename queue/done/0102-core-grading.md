@@ -42,3 +42,10 @@ Implement `gradeDrink` and `alcoholOf` in `src/core/grading.ts` (GDD section 7).
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
+
+## Runner report (2026-12-06T20:57:50.304Z)
+
+- Result: DONE
+- Reason: merged, verify on main CLEAN (CLEAN runs/20261206-175739-verify-138433 (10.8 s))
+- Run folder: runs/task-0102-core-grading/20261206-175504
+- Time: 2.8 min. Tokens: 0.65 M.
