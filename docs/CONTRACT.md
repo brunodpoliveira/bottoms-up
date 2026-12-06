@@ -20,7 +20,7 @@ The lead owns this file. Agents read it before every task and ask for changes in
 ## 2. Import directions
 
 ```
-shell   -> core, content
+shell   -> core, content, drivers (the bot mode, M3)
 drivers -> core, content
 tools   -> everything
 core    -> content (types only)
@@ -90,4 +90,51 @@ Computed on 2026-12-06: 4 cores, 15 GB RAM, 33 GB free disk.
 - Money: integer cents.
 - Mood: integer 0 to 100.
 - Ids: kebab-case strings (`screwdriver`, `highball`, `orange-juice`).
-- Content files: one JSON file for each kind in `content/` (`recipes.json`, `ingredients.json`, `glasses.json`, `customers.json`, `combos.json`).
+- Content files: one JSON file for each kind in `content/` (`recipes.json`, `ingredients.json`, `glasses.json`, `rules.json`, `strings.json`, later `customers.json`, `combos.json`).
+- Text keys in `strings.json`: dotted kebab-case (`hud.cash`, `book.search`). Every locale has the keys of `en`.
+
+## 7. Shell (M3)
+
+The lead wrote this section on 2026-12-06.
+
+### Files
+
+| Path | Owner | Notes |
+|---|---|---|
+| `index.html` | lead only | One `#bar` canvas, 1280 x 720 logical pixels |
+| `src/shell/hook.ts` | lead only | URL options and the test hook |
+| `src/shell/main.ts` | M3 tasks | The browser entry. The M3 contract has a stub. |
+| `src/shell/*.ts` (other) | M3 tasks | Layout, input, units, text, loop, render |
+| `content/strings.json` | M3 tasks, then bottoms-up-content | All player text (GDD section 12) |
+| `tools/browser.ts` | lead only | `bu shots`, `bu perf` |
+
+### Rules
+
+- The shell loads `content/*.json` with Vite JSON imports and runs `checkContent`. A DIRTY check shows the problems on the canvas and in `window.__bu.errors`.
+- The shell steps the core at a fixed 60 Hz from `requestAnimationFrame`. It catches up at most 10 ticks in one frame.
+- Commands from the mouse apply at the next tick. The shell never changes `GameState`. It calls `step` only.
+- The shell draws from the state and from the events of the last steps. Feedback (grades, payment, spill) starts from events only.
+- Draw in logical pixels (1280 x 720). Map pointer positions from CSS pixels to logical pixels.
+- All player text comes from `strings.json` through one lookup function. Recipe, glass, ingredient and garnish names come from their content files.
+- The oz or ml setting is kept in `localStorage` under `bu.units`. The URL option `units` overrides it.
+
+### URL options
+
+| Option | Effect |
+|---|---|
+| `seed=N` | The shift seed. Default: a seed from the clock. |
+| `bot=1` | The bartender driver plays. The mouse does nothing in the bar. |
+| `skip=N` | Step N ticks at once before the first frame. |
+| `pause=1` | Stop the clock after the skip. `window.__bu.tick` must equal the skip. |
+| `book=1` | The recipe book is open at the start. |
+| `units=oz` or `units=ml` | Override the units setting. |
+
+### Test hook
+
+`window.__bu` (type `ShellHook` in `src/shell/hook.ts`). The shell writes it. Tools only read it. `ready` becomes true after the first frame with the URL options applied. `frameMs` holds the work time of each frame (input, steps and drawing).
+
+### Tools
+
+- `pnpm bu shots` takes the standard shots (`start`, `book`, `early`, `busy`, `busy-oz`, `last-call`, `summary`) into `runs/<stamp>-shots-<pid>/`. `--shot name 'query'` adds a shot. A shot fails on a page error, a console error, a shell error, or a wrong tick.
+- `pnpm bu perf` lets the bot play for 20 s in real time (`seed=1&bot=1&skip=3000`). The frame time p95 must be at most 16.7 ms. It is not judged while the 1-minute load is above the core count.
+- Both take the machine-wide browser lock (`~/.cache/bottoms-up/locks/browser.lockdir`) and wait up to 10 minutes for it.

@@ -39,6 +39,7 @@ export function testBundle(overrides: Partial<ContentBundle> = {}): ContentBundl
       },
     ],
     rules: { ...rules, shift: { ...rules.shift, menu: ['screwdriver', 'tequila-shot'] } },
+    strings: { en: {} },
     ...overrides,
   };
 }

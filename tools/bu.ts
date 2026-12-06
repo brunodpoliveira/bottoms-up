@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TimedCommand } from '../src/core/index.ts';
 import { findScenario, runScenario, SCENARIOS } from '../src/drivers/index.ts';
+import { cmdPerf, cmdShots } from './browser.ts';
 import { loadAndCheckContent, loadContext } from './content.ts';
 import { applyGates } from './lib/gate.ts';
 import { latestRun, readSummary } from './lib/runfolder.ts';
@@ -22,7 +23,10 @@ const HELP = `pnpm bu <command>
   triage [run folder]            prints CLEAN or DIRTY with reasons (default: newest run)
   content-check                  checks content/*.json
   hashes [--write]               prints the golden hashes, or writes ${GOLDEN_FILE}
-  scenarios                      lists the scenarios`;
+  scenarios                      lists the scenarios
+  shots [--only a,b] [--shot name 'query']
+                                 PNG files of the shell in headless Chrome (browser lock)
+  perf [--seconds N]             the bot plays in the shell, frame time p95 under 16.7 ms (browser lock)`;
 
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name);
@@ -104,7 +108,7 @@ function cmdHashes(args: string[]): number {
   return 0;
 }
 
-export function main(argv: string[]): number {
+export function main(argv: string[]): number | Promise<number> {
   const [command, ...args] = argv;
   switch (command) {
     case 'run': return cmdRun(args);
@@ -112,6 +116,8 @@ export function main(argv: string[]): number {
     case 'triage': return cmdTriage(args);
     case 'content-check': return cmdContentCheck();
     case 'hashes': return cmdHashes(args);
+    case 'shots': return cmdShots(args);
+    case 'perf': return cmdPerf(args);
     case 'scenarios':
       for (const s of SCENARIOS) console.log(`${s.name.padEnd(12)} ${s.description}`);
       return 0;
@@ -122,10 +128,15 @@ export function main(argv: string[]): number {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  try {
-    process.exitCode = main(process.argv.slice(2));
-  } catch (err) {
+  const fail = (err: unknown): void => {
     console.error(`ERROR: ${(err as Error).message}`);
     process.exitCode = 2;
+  };
+  try {
+    Promise.resolve(main(process.argv.slice(2))).then((code) => {
+      process.exitCode = code;
+    }, fail);
+  } catch (err) {
+    fail(err);
   }
 }

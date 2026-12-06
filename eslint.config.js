@@ -1,5 +1,5 @@
 // Lint rules, with the import directions of docs/CONTRACT.md, section 2:
-//   shell -> core, content | drivers -> core, content | tools -> everything
+//   shell -> core, content, drivers | drivers -> core, content | tools -> everything
 //   core -> content (types only) | content -> nothing
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
@@ -63,7 +63,7 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [
-          group(['**/drivers', '**/drivers/**', '**/tools/**', '**/tests/**'], 'The shell imports only core and content.'),
+          group(['**/tools/**', '**/tests/**'], 'The shell imports only core, content and drivers.'),
           group(NODE_BUILTINS, 'The shell runs in the browser.'),
         ],
       }],

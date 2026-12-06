@@ -35,7 +35,7 @@ Bottoms Up is inspired by a bartending demo that Bruno played as a child. Use th
 ## Ownership
 
 - Change only the paths in your task's `owns` list.
-- Lead-only paths: `src/core/contracts/`, `src/content/`, `tools/`, `eslint.config.js`, `docs/PROJECT.md`, `docs/CONTRACT.md`, `CLAUDE.md`, `.claude/agents/`. Write a request in your report for a change there.
+- Lead-only paths: `src/core/contracts/`, `src/content/`, `src/shell/hook.ts`, `index.html`, `tools/`, `eslint.config.js`, `docs/PROJECT.md`, `docs/CONTRACT.md`, `CLAUDE.md`, `.claude/agents/`. Write a request in your report for a change there.
 
 ## Git
 

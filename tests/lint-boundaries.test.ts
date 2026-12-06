@@ -37,8 +37,15 @@ describe('import directions', () => {
       .toContain('no-restricted-imports');
   });
 
-  it('the shell cannot import the drivers', async () => {
-    expect(await ruleIds('src/shell/bad.ts', "import { idleDriver } from '../drivers/index.ts';\nexport const y = idleDriver;\n"))
+  it('the shell may import the drivers (the bot mode, M3)', async () => {
+    expect(await ruleIds('src/shell/ok.ts', "import { bartenderDriver } from '../drivers/index.ts';\nexport const y = bartenderDriver;\n"))
+      .toEqual([]);
+  });
+
+  it('the shell cannot import tools or node built-ins', async () => {
+    expect(await ruleIds('src/shell/bad.ts', "import { main } from '../../tools/bu.ts';\nexport const y = main;\n"))
+      .toContain('no-restricted-imports');
+    expect(await ruleIds('src/shell/bad.ts', "import { readFileSync } from 'node:fs';\nexport const y = readFileSync;\n"))
       .toContain('no-restricted-imports');
   });
 

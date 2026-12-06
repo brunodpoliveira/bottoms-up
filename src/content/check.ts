@@ -77,5 +77,13 @@ export function checkContent(raw: Readonly<Record<ContentKind, unknown>>): Conte
   for (const r of bundle.recipes) {
     if (r.iceScoops > rules.ice.maxScoops) problems.push({ file: 'recipes.json', message: `${r.id}: ${r.iceScoops} ice scoops, the max is ${rules.ice.maxScoops}` });
   }
+  const enKeys = Object.keys(bundle.strings.en ?? {}).sort();
+  for (const [loc, table] of Object.entries(bundle.strings)) {
+    const keys = new Set(Object.keys(table));
+    const missing = enKeys.filter((k) => !keys.has(k));
+    const extra = [...keys].filter((k) => !enKeys.includes(k));
+    if (missing.length > 0) problems.push({ file: 'strings.json', message: `${loc}: missing ${missing.join(', ')}` });
+    if (extra.length > 0) problems.push({ file: 'strings.json', message: `${loc}: keys not in en: ${extra.join(', ')}` });
+  }
   return { bundle: problems.length === 0 ? bundle : null, problems };
 }

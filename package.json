@@ -10,6 +10,8 @@
   "scripts": {
     "verify": "tsx tools/verify.ts",
     "bu": "tsx tools/bu.ts",
+    "dev": "vite --port 5199",
+    "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -19,9 +21,11 @@
     "@eslint/js": "^9.39.5",
     "@types/node": "^22.20.7",
     "eslint": "^9.39.5",
+    "playwright-core": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
+    "vite": "8.4.1",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },

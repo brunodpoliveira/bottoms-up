@@ -117,12 +117,25 @@ export const RulesSchema = z.strictObject({
   }),
 });
 
+/** A locale name: `en`, `pt-BR`. */
+const locale = z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, 'locales look like en or pt-BR');
+/** A text key: `hud.cash`, `book.search`. */
+const textKey = z.string().regex(/^[a-z0-9]+([._-][a-z0-9]+)*$/, 'text keys look like hud.cash');
+
+/**
+ * All player text of the shell, for each locale (GDD section 12). `en` is required.
+ * A value can hold `{name}` slots, for example "Cash: {amount}".
+ */
+export const StringsSchema = z.record(locale, z.record(textKey, z.string().min(1)))
+  .refine((s) => s.en !== undefined, 'the "en" locale is required');
+
 export const CONTENT_FILES = {
   glasses: z.array(GlassSchema),
   ingredients: z.array(IngredientSchema),
   garnishes: z.array(GarnishSchema),
   recipes: z.array(RecipeSchema),
   rules: RulesSchema,
+  strings: StringsSchema,
 } as const;
 
 export type ContentKind = keyof typeof CONTENT_FILES;
@@ -131,6 +144,7 @@ export type Ingredient = z.infer<typeof IngredientSchema>;
 export type Garnish = z.infer<typeof GarnishSchema>;
 export type Recipe = z.infer<typeof RecipeSchema>;
 export type Rules = z.infer<typeof RulesSchema>;
+export type Strings = z.infer<typeof StringsSchema>;
 
 export interface ContentBundle {
   glasses: Glass[];
@@ -138,4 +152,6 @@ export interface ContentBundle {
   garnishes: Garnish[];
   recipes: Recipe[];
   rules: Rules;
+  /** Shell text only. The core never reads it. */
+  strings: Strings;
 }
