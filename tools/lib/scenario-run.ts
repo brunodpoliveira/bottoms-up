@@ -1,7 +1,7 @@
 // One scenario run or a seed sweep, written to a run folder.
 
 import { join } from 'node:path';
-import { loadavg } from 'node:os';
+import { availableParallelism, loadavg } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { findScenario, runScenario, type SimResult } from '../../src/drivers/index.ts';
 import { loadContext } from '../content.ts';
@@ -36,11 +36,19 @@ export interface SeedOutcome {
   failures: string[];
 }
 
+/**
+ * Wall-clock step times mean nothing when other jobs use every core (Unity, a render, a batch job).
+ * Above 1 load for each core, the step budget is not judged. The summary says so.
+ */
+export function timingJudged(): boolean {
+  return (loadavg()[0] ?? 0) <= availableParallelism();
+}
+
 function judge(result: SimResult): SeedOutcome & { timingOnly: boolean } {
   const failures: string[] = [];
   const timed = result.stepMs.slice(WARMUP_TICKS);
   const p99 = percentile(timed, 99);
-  const overBudget = p99 > STEP_BUDGET_MS;
+  const overBudget = timingJudged() && p99 > STEP_BUDGET_MS;
   if (overBudget) failures.push(`step p99 ${p99.toFixed(3)} ms is over the ${STEP_BUDGET_MS} ms budget`);
   const last = result.events.at(-1);
   if (last?.name !== 'run_finished') failures.push('the run did not finish');
@@ -89,6 +97,7 @@ export function runAndRecord(
         clean: outcome.clean, mode: 'run', scenario: scenario.name, seed, hash: result.hash,
         ticks: result.ticks, counts: countEvents(result),
         stepMsP99: outcome.stepMsP99, stepMsMax: outcome.stepMsMax, timingRetry,
+        timingJudged: timingJudged(),
         loadAverage1m: Number(loadavg()[0]?.toFixed(2)), failures: outcome.failures,
       });
     }
