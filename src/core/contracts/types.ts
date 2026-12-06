@@ -43,6 +43,8 @@ export interface PourState {
   startTick: number;
   /** Total poured by this pour so far, including any spill. */
   pouredTenthsMl: number;
+  /** Total spill of this pour so far. The spill cost rounds down once, on this total. */
+  spilledTenthsMl: number;
 }
 
 /** The drip after the player lets go (GDD section 5). */
@@ -50,6 +52,8 @@ export interface DripState {
   ingredientId: string;
   stopTick: number;
   drippedTenthsMl: number;
+  /** Total spill of this drip so far. The spill cost rounds down once, on this total. */
+  spilledTenthsMl: number;
 }
 
 export interface Order {

@@ -4,8 +4,10 @@
 import { readFileSync } from 'node:fs';
 import type { ContentBundle, Rules } from '../../src/content/schema.ts';
 
+/** The real rules.json, with an empty menu: no test depends on the real recipes. */
 export function testRules(): Rules {
-  return JSON.parse(readFileSync('content/rules.json', 'utf8')) as Rules;
+  const rules = JSON.parse(readFileSync('content/rules.json', 'utf8')) as Rules;
+  return { ...rules, shift: { ...rules.shift, menu: [] } };
 }
 
 /** Screwdriver (highball, ice, stir) and Tequila Shot (shot, no ice), with the GDD amounts in tenths of a ml. */

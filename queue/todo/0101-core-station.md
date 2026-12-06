@@ -19,11 +19,11 @@ Implement the glass on the mat (GDD sections 5 and 6): `stationCommand`, `statio
 
 1. `place_glass`: reject `unknown_glass` for an id that is not in the content. Reject `glass_on_mat` when a glass is on the mat. Else set the glass and emit `glass_placed` {glassId}.
 2. `add_ice`: reject `no_glass`, `ice_full` (at `rules.ice.maxScoops`), and `no_space` (ice plus liquid would be over the capacity). Else add one scoop and emit `ice_added` {scoops} (the new total).
-3. `pour_start`: reject `no_glass`, `unknown_ingredient`, `already_pouring`. Else set `state.pour` {ingredientId, startTick: tick, pouredTenthsMl: 0} and emit `pour_started` {ingredientId}. A drip in progress ends at once: its remaining amount goes into the glass.
+3. `pour_start`: reject `no_glass`, `unknown_ingredient`, `already_pouring`. Else set `state.pour` {ingredientId, startTick: tick, pouredTenthsMl: 0, spilledTenthsMl: 0} and emit `pour_started` {ingredientId}. A drip in progress ends at once: its remaining amount goes into the glass.
 4. Pour flow in `stationTick`: let `e = tick - startTick - rules.pour.startDelayTicks`. While `e <= 0`, nothing flows. Else the total of this pour is `floor(e * flowTenthsMlPerSec / 60)`. Each tick adds the difference to the glass. Use integers only.
 5. `pour_stop`: reject `not_pouring`. Else emit `pour_stopped` {ingredientId, amountTenthsMl} (the pour total), clear `state.pour`, and start `state.drip`. The drip adds `floor(k * dripTenthsMl / dripTicks)` in total after `k` station ticks, for k = 1 to `dripTicks`, then ends. The station tick of the stop tick is k = 1. A command applies before the station tick of the same tick, so the stop tick has no flow.
 6. Contents: add to the entry of the same ingredient, or append a new entry. Keep the order of the first pour.
-7. Spill: the free space is `capacity - iceScoops * scoopTenthsMl - sum(contents)`. Liquid over the free space spills. Emit one `spill` {ingredientId, amountTenthsMl} for each tick with a spill. The cost is `floor(amount * priceCentsPerLitre / 10000)` cents. Add it to `stats.spillCents` and subtract it from `cashCents`.
+7. Spill: the free space is `capacity - iceScoops * scoopTenthsMl - sum(contents)`. Liquid over the free space spills. Emit one `spill` {ingredientId, amountTenthsMl} for each tick with a spill. The pour and the drip each keep `spilledTenthsMl`, the total spill of that pour or drip. When it grows from `a` to `b`, the cost is `floor(b * priceCentsPerLitre / 10000) - floor(a * priceCentsPerLitre / 10000)` cents. So one pour costs its total spill, rounded down one time. Add the cost to `stats.spillCents` and subtract it from `cashCents`.
 8. `do_method`: reject `no_glass` and `empty_glass`. Else append the method and emit `method_done` {method}.
 9. `add_garnish`: reject `no_glass`, `unknown_garnish`, `garnish_on_glass`. Else append and emit `garnish_added` {garnishId}.
 10. `dump`: reject `no_glass`. Else the cost of the contents (same formula as a spill) goes to `stats.wasteCents` and out of `cashCents`. Emit `glass_dumped` {contents}. Clear the station, the pour and the drip.
@@ -39,16 +39,8 @@ Implement the glass on the mat (GDD sections 5 and 6): `stationCommand`, `statio
 
 - Use `reject` and `emit` from `src/core/emit.ts`. The `step` function in `game.ts` already sends station commands here and calls `stationTick` each tick. Do not change `game.ts`.
 - `src/core/contracts/` is lead-only. If a type is missing, stop with STATUS: question.
+- Lead fix, 2026-12-06: the first run asked how to round the spill cost. `PourState` and `DripState` now have `spilledTenthsMl`, and rule 7 rounds down on the total of each pour or drip.
 
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
-
-## Runner report (2026-12-06T20:53:23.503Z)
-
-- Result: FAILED (question)
-- Reason: the builder stopped with a question
-- Open question for Bruno: Rule 7 rounds down the cost of each spill event. A gradual 100-tenth tequila spill then costs 10 cents, not the 25 cents in the acceptance. Drip spills are always free. Must the cost round down on the total spill of a pour or drip instead (needs a new state field), or is the per-event rule correct and the 25 cents wrong?
-- Run folder: runs/task-0101-core-station/20261206-175003
-- Time: 3.3 min. Tokens: 0.65 M.
-- The branch task/0101-core-station stays for review.
