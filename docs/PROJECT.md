@@ -45,6 +45,8 @@ The intake answers. Every later document reads its values from here. The source 
 - Push / PR / deploy: the remote is the private repo `brunodpoliveira/bottoms-up`. Push only when Bruno says so. No pull requests and no deploy unless Bruno asks.
 - Nightly limit: 20 M tokens a night (Bruno, round 4). The runner adds the token usage from the `claude -p` JSON output. It starts no new task above the cap.
 - Report channel: `runs/NIGHT-REPORT.md` for the runner, and the agent's final report in chat (decided by agent).
+- Runner token cap by day: the same 20 M tokens as at night (decided by agent, because Bruno set only the night cap).
+- Runner worktrees: `~/worktrees/bottoms-up/`, outside MEGA, so MEGA does not sync them (decided by agent).
 - Writing style: ASD-STE100 Simplified Technical English, STE-flavored mode. Check prose with `python3 ~/.claude/skills/ste-writing/ste-lint.py --fail-over 2.5 FILE`.
 
 ## Agents
@@ -59,7 +61,7 @@ The intake answers. Every later document reads its values from here. The source 
 | Id | Milestone | Status |
 |---|---|---|
 | M0 | Harness: pnpm, typecheck, lint with import rules, Vitest, `verify`, `bu run`, `bu triage`, run folders, seeded RNG, empty core | done 2026-12-06 |
-| M1 | Overnight runner and queue | not started |
+| M1 | Overnight runner and queue | done 2026-12-06. The timer is not installed yet. |
 | M2 | Core of the first slice: pour, glasses, recipes, grading, customers, mood, tips, shift | not started |
 | M3 | Shell of the first slice: greybox bar on Canvas, mouse input, `bu shots`, `bu perf` | not started |
 | M4 | Real-input driver and seed sweep | not started |

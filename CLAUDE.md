@@ -19,6 +19,7 @@ Bottoms Up is inspired by a bartending demo that Bruno played as a child. Use th
 - `pnpm bu triage [run folder]` prints CLEAN or DIRTY with the reasons. `pnpm bu replay <run folder>` checks the final hash again.
 - `pnpm bu content-check` after a change in `content/`.
 - `pnpm bu hashes --write` only when a change alters the golden hashes on purpose (rule 6 below).
+- `tools/runner/run-next.sh status` shows the task queue. `queue/README.md` explains the overnight runner.
 - `pnpm bu shots` and `pnpm bu perf` only when your task changes the shell. They take the browser lock. Wait for it.
 
 ## Architecture rules

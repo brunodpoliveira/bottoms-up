@@ -23,6 +23,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ['tools/**/*.{js,mjs}', '*.{js,mjs}'],
+    languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly' } },
+  },
+  {
     files: ['src/core/**/*.ts'],
     rules: {
       'no-restricted-imports': 'off',

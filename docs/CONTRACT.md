@@ -75,6 +75,7 @@ Add an event here before code emits it.
 | Free RAM gate, to start a runner task (M1) | 6 GB | 3 GB |
 | Free RAM gate, for `verify` and `bu run` | 2 GB | 2 GB |
 | Free disk gate | 10 GB | 10 GB |
+| Token cap for each window (07:00-23:00, 23:00-07:00) | 20 M | 20 M |
 | Out-of-memory order | tool runs set `oom_score_adj` to 1000 | same |
 
 Computed on 2026-12-06: 4 cores, 15 GB RAM, 33 GB free disk.
