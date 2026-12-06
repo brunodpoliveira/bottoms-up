@@ -37,11 +37,92 @@ export const RecipeSchema = z.strictObject({
   priceCents: posInt,
 });
 
+const nonNeg = z.number().int().min(0);
+const pct = z.number().int().min(0).max(100);
+const byGrade = <T extends z.ZodType>(t: T) => z.strictObject({ perfect: t, good: t, ok: t, bad: t, wrong: t });
+
+/** Every tuning number of the first slice (GDD sections 5 to 9). One object, in content/rules.json. */
+export const RulesSchema = z.strictObject({
+  shift: z.strictObject({
+    lengthTicks: posInt,
+    lastCallTick: posInt,
+    spots: z.number().int().min(1).max(6),
+    firstArrivalTick: nonNeg,
+    arrivalMinTicks: posInt,
+    arrivalMaxTicks: posInt,
+    /** The recipes that customers order. */
+    menu: z.array(id),
+    /** The bar clock at tick 0, in minutes after midnight (21:00 = 1260). */
+    barOpenMinute: z.number().int().min(0).max(1439),
+    barMinutesPerSecond: posInt,
+  }),
+  pour: z.strictObject({
+    startDelayTicks: nonNeg,
+    dripTenthsMl: nonNeg,
+    dripTicks: posInt,
+  }),
+  ice: z.strictObject({
+    scoopTenthsMl: posInt,
+    maxScoops: posInt,
+  }),
+  grading: z.strictObject({
+    perfectMinPct: pct,
+    goodMinPct: pct,
+    okMinPct: pct,
+    penaltyPct: z.strictObject({
+      extraIngredient: pct,
+      wrongGlass: pct,
+      ice: pct,
+      method: pct,
+      garnish: pct,
+    }),
+  }),
+  mood: z.strictObject({
+    startMin: pct,
+    startMax: pct,
+    graceTicks: nonNeg,
+    decayPerSecond: nonNeg,
+    queasyDecayPerSecond: nonNeg,
+    deltaByGrade: byGrade(z.number().int().min(-100).max(100)),
+    comp: z.number().int().min(0).max(100),
+  }),
+  tips: z.strictObject({
+    ratePctByGrade: byGrade(pct),
+    fastTicks: nonNeg,
+    fastPct: posInt,
+    normalTicks: nonNeg,
+    normalPct: posInt,
+    slowPct: posInt,
+    tipsyBonusPct: nonNeg,
+    drunkBonusPct: nonNeg,
+  }),
+  reorder: z.strictObject({
+    drinkTicksMin: posInt,
+    drinkTicksMax: posInt,
+    chancePermille: z.number().int().min(0).max(1000),
+    minMood: pct,
+  }),
+  alcohol: z.strictObject({
+    /** Pure alcohol in the body, in tenths of a millilitre, at which each level starts. */
+    tipsyTenthsMl: posInt,
+    drunkTenthsMl: posInt,
+    queasyTenthsMl: posInt,
+    vomitTenthsMl: posInt,
+    /** The body clears 1 tenth of a millilitre of pure alcohol every this many ticks. */
+    clearTicksPerTenthMl: posInt,
+  }),
+  cleaning: z.strictObject({
+    ticks: posInt,
+    costCents: nonNeg,
+  }),
+});
+
 export const CONTENT_FILES = {
   glasses: z.array(GlassSchema),
   ingredients: z.array(IngredientSchema),
   garnishes: z.array(GarnishSchema),
   recipes: z.array(RecipeSchema),
+  rules: RulesSchema,
 } as const;
 
 export type ContentKind = keyof typeof CONTENT_FILES;
@@ -49,13 +130,12 @@ export type Glass = z.infer<typeof GlassSchema>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type Garnish = z.infer<typeof GarnishSchema>;
 export type Recipe = z.infer<typeof RecipeSchema>;
+export type Rules = z.infer<typeof RulesSchema>;
 
 export interface ContentBundle {
   glasses: Glass[];
   ingredients: Ingredient[];
   garnishes: Garnish[];
   recipes: Recipe[];
+  rules: Rules;
 }
-
-/** The space that one ice scoop takes in a glass (GDD section 6): 60 ml. */
-export const ICE_SCOOP_TENTHS_ML = 600;

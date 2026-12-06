@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { loadavg } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { findScenario, runScenario, type SimResult } from '../../src/drivers/index.ts';
+import { loadContext } from '../content.ts';
 import { makeRunFolder, writeEvents, writeJson } from './runfolder.ts';
 
 /** Core step budget (docs/CONTRACT.md, section 4), checked on the 99th percentile. */
@@ -61,16 +62,17 @@ export function runAndRecord(
 ): { dir: string; clean: boolean } {
   const scenario = findScenario(scenarioName);
   const sweep = seeds.length > 1;
+  const ctx = loadContext();
   const dir = makeRunFolder(parent ? `scenario-${scenarioName}` : sweep ? 'sweep' : 'run', parent);
   const outcomes: SeedOutcome[] = [];
   for (const seed of seeds) {
-    let result = runScenario(scenario, seed, { now: () => performance.now() });
+    let result = runScenario(scenario, seed, { ctx, now: () => performance.now() });
     let judged = judge(result);
     let timingRetry = false;
     if (judged.timingOnly) {
       // Other jobs on this PC can slow one run. A timing failure counts only if a second run fails too.
       timingRetry = true;
-      result = runScenario(scenario, seed, { now: () => performance.now() });
+      result = runScenario(scenario, seed, { ctx, now: () => performance.now() });
       judged = judge(result);
     }
     const { timingOnly: _timingOnly, ...outcome } = judged;

@@ -3,7 +3,7 @@
 
 import {
   createGame, hashState, runFinished, runStarted, step,
-  type GameEvent, type GameState, type TimedCommand,
+  type GameEvent, type GameState, type StepContext, type TimedCommand,
 } from '../core/index.ts';
 import type { Scenario } from './scenarios.ts';
 
@@ -20,13 +20,15 @@ export interface SimResult {
 }
 
 export interface SimOptions {
+  /** The checked content. Tools load it from content/ (drivers never read files). */
+  readonly ctx: StepContext;
   readonly now?: () => number;
   /** Replay these commands instead of asking the driver. */
   readonly replay?: readonly TimedCommand[];
 }
 
-export function runScenario(scenario: Scenario, seed: number, options: SimOptions = {}): SimResult {
-  let state = createGame({ seed });
+export function runScenario(scenario: Scenario, seed: number, options: SimOptions): SimResult {
+  let state = createGame({ seed }, options.ctx);
   const events: GameEvent[] = [runStarted(state, scenario.name)];
   const inputs: TimedCommand[] = [];
   const stepMs: number[] = [];
@@ -40,10 +42,10 @@ export function runScenario(scenario: Scenario, seed: number, options: SimOption
   for (let i = 0; i < scenario.ticks; i++) {
     const commands = options.replay
       ? (byTick.get(state.tick) ?? []).map((tc) => tc.command)
-      : scenario.driver.commands(state, events);
+      : scenario.driver.commands(state, options.ctx, events);
     for (const command of commands) inputs.push({ tick: state.tick, command });
     const t0 = options.now?.();
-    const result = step(state, commands);
+    const result = step(state, commands, options.ctx);
     if (t0 !== undefined && options.now) stepMs.push(options.now() - t0);
     state = result.state;
     events.push(...result.events);

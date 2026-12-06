@@ -2,7 +2,7 @@
 // Pure: it takes the parsed JSON of each file. tools/content.ts reads the files.
 
 import { z } from 'zod';
-import { CONTENT_FILES, ICE_SCOOP_TENTHS_ML, type ContentBundle, type ContentKind } from './schema.ts';
+import { CONTENT_FILES, type ContentBundle, type ContentKind } from './schema.ts';
 
 export interface ContentProblem {
   readonly file: string;
@@ -26,7 +26,7 @@ export function checkContent(raw: Readonly<Record<ContentKind, unknown>>): Conte
       continue;
     }
     const seen = new Set<string>();
-    for (const item of result.data) {
+    for (const item of Array.isArray(result.data) ? result.data : []) {
       if (seen.has(item.id)) problems.push({ file, message: `duplicate id "${item.id}"` });
       seen.add(item.id);
     }
@@ -51,11 +51,31 @@ export function checkContent(raw: Readonly<Record<ContentKind, unknown>>): Conte
     if (r.garnishId !== null && !garnishes.has(r.garnishId)) at(`unknown garnish "${r.garnishId}"`);
     if (glass) {
       const liquid = r.ingredients.reduce((sum, i) => sum + i.amountTenthsMl, 0);
-      const used = liquid + r.iceScoops * ICE_SCOOP_TENTHS_ML;
+      const used = liquid + r.iceScoops * bundle.rules.ice.scoopTenthsMl;
       if (used > glass.capacityTenthsMl) {
         at(`needs ${used / 10} ml with ice, but the ${glass.id} holds ${glass.capacityTenthsMl / 10} ml`);
       }
     }
+  }
+  const rules = bundle.rules;
+  const atRules = (message: string): void => {
+    problems.push({ file: 'rules.json', message });
+  };
+  const recipeIds = new Set(bundle.recipes.map((r) => r.id));
+  for (const m of rules.shift.menu) if (!recipeIds.has(m)) atRules(`shift.menu: unknown recipe "${m}"`);
+  if (new Set(rules.shift.menu).size !== rules.shift.menu.length) atRules('shift.menu: a recipe is listed twice');
+  if (rules.shift.lastCallTick >= rules.shift.lengthTicks) atRules('shift.lastCallTick must be before shift.lengthTicks');
+  if (rules.shift.arrivalMinTicks > rules.shift.arrivalMaxTicks) atRules('shift.arrivalMinTicks is over arrivalMaxTicks');
+  if (rules.reorder.drinkTicksMin > rules.reorder.drinkTicksMax) atRules('reorder.drinkTicksMin is over drinkTicksMax');
+  if (rules.mood.startMin > rules.mood.startMax) atRules('mood.startMin is over startMax');
+  const g = rules.grading;
+  if (!(g.perfectMinPct > g.goodMinPct && g.goodMinPct > g.okMinPct)) atRules('grading: perfectMinPct > goodMinPct > okMinPct is false');
+  const a = rules.alcohol;
+  if (!(a.tipsyTenthsMl < a.drunkTenthsMl && a.drunkTenthsMl < a.queasyTenthsMl && a.queasyTenthsMl < a.vomitTenthsMl)) {
+    atRules('alcohol: the levels must rise: tipsy < drunk < queasy < vomit');
+  }
+  for (const r of bundle.recipes) {
+    if (r.iceScoops > rules.ice.maxScoops) problems.push({ file: 'recipes.json', message: `${r.id}: ${r.iceScoops} ice scoops, the max is ${rules.ice.maxScoops}` });
   }
   return { bundle: problems.length === 0 ? bundle : null, problems };
 }

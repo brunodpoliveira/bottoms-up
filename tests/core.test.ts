@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { testBundle } from './helpers/bundle.ts';
 import { chance, createGame, createRng, hashState, nextInt, nextU32, snapshot, stableStringify, step } from '../src/core/index.ts';
 
 describe('rng', () => {
@@ -48,9 +49,10 @@ describe('hash', () => {
 
 describe('step', () => {
   it('advances one tick and does not change the old state', () => {
-    const s0 = createGame({ seed: 1 });
+    const ctx = { content: testBundle() };
+    const s0 = createGame({ seed: 1 }, ctx);
     const before = snapshot(s0);
-    const { state: s1, events } = step(s0, [{ kind: 'noop' }]);
+    const { state: s1, events } = step(s0, [{ kind: 'noop' }], ctx);
     expect(s1.tick).toBe(1);
     expect(s0).toEqual(before);
     expect(events).toEqual([]);

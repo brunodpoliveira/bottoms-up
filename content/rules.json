@@ -1,0 +1,49 @@
+{
+  "shift": {
+    "lengthTicks": 18000,
+    "lastCallTick": 17100,
+    "spots": 3,
+    "firstArrivalTick": 120,
+    "arrivalMinTicks": 720,
+    "arrivalMaxTicks": 1200,
+    "menu": [],
+    "barOpenMinute": 1260,
+    "barMinutesPerSecond": 1
+  },
+  "pour": { "startDelayTicks": 9, "dripTenthsMl": 15, "dripTicks": 12 },
+  "ice": { "scoopTenthsMl": 600, "maxScoops": 5 },
+  "grading": {
+    "perfectMinPct": 95,
+    "goodMinPct": 85,
+    "okMinPct": 70,
+    "penaltyPct": { "extraIngredient": 15, "wrongGlass": 20, "ice": 10, "method": 15, "garnish": 5 }
+  },
+  "mood": {
+    "startMin": 50,
+    "startMax": 70,
+    "graceTicks": 480,
+    "decayPerSecond": 2,
+    "queasyDecayPerSecond": 1,
+    "deltaByGrade": { "perfect": 25, "good": 15, "ok": 5, "bad": -15, "wrong": -35 },
+    "comp": 20
+  },
+  "tips": {
+    "ratePctByGrade": { "perfect": 25, "good": 15, "ok": 5, "bad": 0, "wrong": 0 },
+    "fastTicks": 600,
+    "fastPct": 120,
+    "normalTicks": 1500,
+    "normalPct": 100,
+    "slowPct": 80,
+    "tipsyBonusPct": 10,
+    "drunkBonusPct": 20
+  },
+  "reorder": { "drinkTicksMin": 1200, "drinkTicksMax": 2400, "chancePermille": 500, "minMood": 50 },
+  "alcohol": {
+    "tipsyTenthsMl": 150,
+    "drunkTenthsMl": 450,
+    "queasyTenthsMl": 900,
+    "vomitTenthsMl": 1400,
+    "clearTicksPerTenthMl": 36
+  },
+  "cleaning": { "ticks": 180, "costCents": 500 }
+}

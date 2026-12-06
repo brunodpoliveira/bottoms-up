@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { findScenario, runScenario } from '../src/drivers/index.ts';
 import { computeGoldenHashes, GOLDEN_FILE } from '../tools/bu.ts';
+import { loadContext } from '../tools/content.ts';
+
+const ctx = loadContext();
 
 describe('determinism', () => {
   it('matches the stored golden hashes', () => {
@@ -13,17 +16,17 @@ describe('determinism', () => {
 
   it('gives the same hash for the same seed twice', () => {
     const idle = findScenario('idle');
-    expect(runScenario(idle, 42).hash).toBe(runScenario(idle, 42).hash);
+    expect(runScenario(idle, 42, { ctx }).hash).toBe(runScenario(idle, 42, { ctx }).hash);
   });
 
   it('gives different hashes for different seeds', () => {
     const idle = findScenario('idle');
-    expect(runScenario(idle, 1).hash).not.toBe(runScenario(idle, 2).hash);
+    expect(runScenario(idle, 1, { ctx }).hash).not.toBe(runScenario(idle, 2, { ctx }).hash);
   });
 
   it('replays the recorded inputs to the same hash', () => {
     const idle = findScenario('idle');
-    const first = runScenario(idle, 9);
-    expect(runScenario(idle, 9, { replay: first.inputs }).hash).toBe(first.hash);
+    const first = runScenario(idle, 9, { ctx });
+    expect(runScenario(idle, 9, { ctx, replay: first.inputs }).hash).toBe(first.hash);
   });
 });

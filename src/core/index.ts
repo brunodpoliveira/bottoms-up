@@ -1,5 +1,11 @@
 export * from './contracts/events.ts';
 export * from './contracts/types.ts';
+export { addAlcohol, changeMood, cleanSpot, customersTick, scheduleNextDecision } from './customers.ts';
+export { emit, reject } from './emit.ts';
 export { createGame, runFinished, runStarted, snapshot, step } from './game.ts';
+export { alcoholOf, gradeDrink } from './grading.ts';
 export { hashState, stableStringify } from './hash.ts';
 export { chance, createRng, nextInt, nextU32 } from './rng.ts';
+export { serve } from './serve.ts';
+export { barMinute, shiftTick } from './shift.ts';
+export { stationCommand, stationTick, takeGlass } from './station.ts';

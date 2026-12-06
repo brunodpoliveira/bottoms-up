@@ -51,8 +51,11 @@ Lint enforces these directions (M0).
 | `payment` | customerId, price, tip | core |
 | `drunk_level_changed` | customerId, from, to | core |
 | `incident` | customerId, kind (vomit, pass_out) | core |
-| `customer_left` | customerId, reason (served, angry, passed_out) | core |
+| `customer_left` | customerId, reason (done, angry, sick) | core |
 | `glass_dumped` | contents | core |
+| `last_call` | tick | core |
+| `spot_cleaned` | spot | core |
+| `command_rejected` | kind, reason | core |
 | `shift_ended` | cash, tips, grades, incidents | core |
 
 Add an event here before code emits it.

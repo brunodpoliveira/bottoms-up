@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TimedCommand } from '../src/core/index.ts';
 import { findScenario, runScenario, SCENARIOS } from '../src/drivers/index.ts';
-import { loadAndCheckContent } from './content.ts';
+import { loadAndCheckContent, loadContext } from './content.ts';
 import { applyGates } from './lib/gate.ts';
 import { latestRun, readSummary } from './lib/runfolder.ts';
 import { runAndRecord } from './lib/scenario-run.ts';
@@ -43,8 +43,9 @@ function parseSeeds(args: string[]): number[] {
 
 export function computeGoldenHashes(): Record<string, string> {
   const out: Record<string, string> = {};
+  const ctx = loadContext();
   for (const scenario of SCENARIOS) {
-    for (const seed of GOLDEN_SEEDS) out[`${scenario.name}@${seed}`] = runScenario(scenario, seed).hash;
+    for (const seed of GOLDEN_SEEDS) out[`${scenario.name}@${seed}`] = runScenario(scenario, seed, { ctx }).hash;
   }
   return out;
 }
@@ -66,7 +67,7 @@ function cmdReplay(args: string[]): number {
     scenario: string; seed: number; ticks: number; expectedHash: string; commands: TimedCommand[];
   };
   const scenario = { ...findScenario(rec.scenario), ticks: rec.ticks };
-  const result = runScenario(scenario, rec.seed, { replay: rec.commands });
+  const result = runScenario(scenario, rec.seed, { ctx: loadContext(), replay: rec.commands });
   const ok = result.hash === rec.expectedHash;
   console.log(`${ok ? 'MATCH' : 'MISMATCH'} ${rec.scenario} seed ${rec.seed}: expected ${rec.expectedHash}, got ${result.hash}`);
   return ok ? 0 : 1;

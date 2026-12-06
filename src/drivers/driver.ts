@@ -1,4 +1,4 @@
-import type { Command, GameEvent, GameState } from '../core/index.ts';
+import type { Command, GameEvent, GameState, StepContext } from '../core/index.ts';
 
 /**
  * A driver sends commands to the core, like a player.
@@ -9,5 +9,5 @@ export interface Driver {
   /** True: this driver may cheat, so its numbers never count as quality numbers. */
   readonly structural: boolean;
   /** The commands for the next tick. `assists` collects `driver_assist` events. */
-  commands(state: GameState, assists: GameEvent[]): readonly Command[];
+  commands(state: GameState, ctx: StepContext, assists: GameEvent[]): readonly Command[];
 }

@@ -22,6 +22,9 @@ export const EVENT_NAMES = [
   'incident',
   'customer_left',
   'glass_dumped',
+  'last_call',
+  'spot_cleaned',
+  'command_rejected',
   'shift_ended',
 ] as const;
 
