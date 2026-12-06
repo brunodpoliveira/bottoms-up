@@ -2,6 +2,7 @@
 
 import { TICK_HZ } from '../core/index.ts';
 import type { Driver } from './driver.ts';
+import { bartenderDriver } from './bartender.ts';
 import { idleDriver } from './idle.ts';
 
 export interface Scenario {
@@ -17,6 +18,14 @@ export const SCENARIOS: readonly Scenario[] = [
     description: 'M0: the empty core runs 10 s with no commands. Proves the harness.',
     ticks: 10 * TICK_HZ,
     driver: idleDriver,
+  },
+  {
+    name: 'shift',
+    description: 'M2: the bartender driver plays a whole 5-minute shift with the real content.',
+    // The same value as `rules.shift.lengthTicks` in content/rules.json. Drivers never read files,
+    // so tests/drivers-shift.test.ts checks that the two values agree.
+    ticks: 5 * 60 * TICK_HZ,
+    driver: bartenderDriver,
   },
 ];
 
