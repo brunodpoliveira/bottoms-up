@@ -49,7 +49,7 @@ export function computeGoldenHashes(): Record<string, string> {
   const out: Record<string, string> = {};
   const ctx = loadContext();
   for (const scenario of SCENARIOS) {
-    for (const seed of GOLDEN_SEEDS) out[`${scenario.name}@${seed}`] = runScenario(scenario, seed, { ctx }).hash;
+    for (const seed of scenario.goldenSeeds ?? GOLDEN_SEEDS) out[`${scenario.name}@${seed}`] = runScenario(scenario, seed, { ctx }).hash;
   }
   return out;
 }

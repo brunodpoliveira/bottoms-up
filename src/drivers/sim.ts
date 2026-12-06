@@ -39,10 +39,11 @@ export function runScenario(scenario: Scenario, seed: number, options: SimOption
     byTick.set(tc.tick, list);
   }
 
+  const driver = scenario.makeDriver ? scenario.makeDriver(seed) : scenario.driver;
   for (let i = 0; i < scenario.ticks; i++) {
     const commands = options.replay
       ? (byTick.get(state.tick) ?? []).map((tc) => tc.command)
-      : scenario.driver.commands(state, options.ctx, events);
+      : driver.commands(state, options.ctx, events);
     for (const command of commands) inputs.push({ tick: state.tick, command });
     const t0 = options.now?.();
     const result = step(state, commands, options.ctx);

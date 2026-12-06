@@ -1,5 +1,5 @@
 // Lint rules, with the import directions of docs/CONTRACT.md, section 2:
-//   shell -> core, content, drivers | drivers -> core, content | tools -> everything
+//   shell -> core, content, drivers | drivers -> core, content, the pure shell modules | tools -> everything
 //   core -> content (types only) | content -> nothing
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
@@ -10,6 +10,12 @@ const group = (names, message) => ({ group: names, message });
 const CORE_GLOBALS = ['window', 'document', 'navigator', 'performance', 'localStorage', 'sessionStorage', 'fetch',
   'XMLHttpRequest', 'WebSocket', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'process', 'Date',
 ].map((name) => ({ name, message: 'The core has no DOM, no clock, no network and no process access (CLAUDE.md, rule 1).' }));
+
+/** Shell modules with no DOM. The real-input driver (M4) plays through them. */
+const PURE_SHELL = ['layout.ts', 'input.ts', 'book.ts', 'units.ts', 'text.ts', 'hook.ts'];
+const PURE_GLOBALS = ['window', 'document', 'navigator', 'performance', 'localStorage', 'sessionStorage', 'fetch',
+  'requestAnimationFrame', 'setTimeout', 'setInterval', 'Date',
+].map((name) => ({ name, message: 'A pure shell module has no DOM and no clock. The drivers run it headless.' }));
 
 export default tseslint.config(
   { ignores: ['node_modules/', 'dist/', 'runs/', 'tests/fixtures/'] },
@@ -70,11 +76,20 @@ export default tseslint.config(
     },
   },
   {
+    files: PURE_SHELL.map((f) => `src/shell/${f}`),
+    rules: {
+      'no-restricted-globals': ['error', ...PURE_GLOBALS],
+      'no-restricted-properties': ['error', { object: 'Math', property: 'random', message: 'Pure shell modules are deterministic.' }],
+    },
+  },
+  {
     files: ['src/drivers/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [
-          group(['**/shell', '**/shell/**', '**/tools/**', '**/tests/**'], 'Drivers import only core and content.'),
+          // No bare '**/shell' here: gitignore rules cannot re-include a file under an excluded folder.
+          group(['**/shell/**', ...PURE_SHELL.map((f) => `!**/shell/${f}`), '**/tools/**', '**/tests/**'],
+            'Drivers import only core, content and the pure shell modules (docs/CONTRACT.md, section 2).'),
           group(NODE_BUILTINS, 'Drivers run headless and pure.'),
         ],
       }],

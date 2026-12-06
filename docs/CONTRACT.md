@@ -21,13 +21,15 @@ The lead owns this file. Agents read it before every task and ask for changes in
 
 ```
 shell   -> core, content, drivers (the bot mode, M3)
-drivers -> core, content
+drivers -> core, content, the pure shell modules (M4)
 tools   -> everything
 core    -> content (types only)
 content -> nothing
 ```
 
 Lint enforces these directions (M0).
+
+The pure shell modules are `layout.ts`, `input.ts`, `book.ts`, `units.ts`, `text.ts` and `hook.ts` in `src/shell/`. They use no DOM and no clock (lint). The real-input driver (M4) plays through `layout.ts` and `input.ts`, as a player does.
 
 ## 3. Events
 

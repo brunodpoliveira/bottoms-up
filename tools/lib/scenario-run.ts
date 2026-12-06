@@ -26,11 +26,51 @@ function countEvents(result: SimResult): Record<string, number> {
   return counts;
 }
 
+/** Play quality numbers of one run, for tuning (M4). From the final state and the events. */
+export interface Quality {
+  served: number;
+  perfect: number;
+  good: number;
+  ok: number;
+  bad: number;
+  wrong: number;
+  walkouts: number;
+  incidents: number;
+  comps: number;
+  cashCents: number;
+  tipsCents: number;
+  rejects: number;
+  assists: number;
+}
+
+export function qualityOf(result: SimResult): Quality {
+  const st = result.finalState.stats;
+  const count = (name: string): number => result.events.filter((e) => e.name === name).length;
+  return {
+    served: st.served, ...st.grades, walkouts: st.walkouts, incidents: st.incidents, comps: st.comps,
+    cashCents: result.finalState.cashCents, tipsCents: st.tipsCents,
+    rejects: count('command_rejected'), assists: count('driver_assist'),
+  };
+}
+
+const QUALITY_KEYS = ['served', 'perfect', 'good', 'ok', 'bad', 'wrong', 'walkouts', 'incidents', 'comps', 'cashCents', 'tipsCents', 'rejects', 'assists'] as const;
+
+/** Min, mean and max of each quality number over the seeds of a sweep. */
+export function qualitySpread(list: readonly Quality[]): Record<string, { min: number; mean: number; max: number }> {
+  const out: Record<string, { min: number; mean: number; max: number }> = {};
+  for (const k of QUALITY_KEYS) {
+    const v = list.map((q) => q[k]);
+    out[k] = { min: Math.min(...v), mean: Number((v.reduce((a, b) => a + b, 0) / Math.max(1, v.length)).toFixed(2)), max: Math.max(...v) };
+  }
+  return out;
+}
+
 export interface SeedOutcome {
   seed: number;
   clean: boolean;
   hash: string;
   ticks: number;
+  quality: Quality;
   stepMsP99: number;
   stepMsMax: number;
   failures: string[];
@@ -57,6 +97,7 @@ function judge(result: SimResult): SeedOutcome & { timingOnly: boolean } {
     clean: failures.length === 0,
     hash: result.hash,
     ticks: result.ticks,
+    quality: qualityOf(result),
     stepMsP99: Number(p99.toFixed(4)),
     stepMsMax: Number(Math.max(0, ...timed).toFixed(4)),
     failures,
@@ -95,7 +136,7 @@ export function runAndRecord(
       });
       writeJson(join(dir, 'summary.json'), {
         clean: outcome.clean, mode: 'run', scenario: scenario.name, seed, hash: result.hash,
-        ticks: result.ticks, counts: countEvents(result),
+        ticks: result.ticks, counts: countEvents(result), quality: outcome.quality,
         stepMsP99: outcome.stepMsP99, stepMsMax: outcome.stepMsMax, timingRetry,
         timingJudged: timingJudged(),
         loadAverage1m: Number(loadavg()[0]?.toFixed(2)), failures: outcome.failures,
@@ -107,6 +148,7 @@ export function runAndRecord(
     writeJson(join(dir, 'summary.json'), {
       clean, mode: 'sweep', scenario: scenario.name, seeds: `${seeds[0]}..${seeds.at(-1)}`,
       counts: { runs: outcomes.length, clean: outcomes.filter((o) => o.clean).length },
+      quality: qualitySpread(outcomes.map((o) => o.quality)),
       stepMsP99Worst: Math.max(...outcomes.map((o) => o.stepMsP99)),
       failures: outcomes.flatMap((o) => o.failures.map((f) => `seed ${o.seed}: ${f}`)),
       outcomes,

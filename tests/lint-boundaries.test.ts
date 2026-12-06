@@ -49,6 +49,18 @@ describe('import directions', () => {
       .toContain('no-restricted-imports');
   });
 
+  it('the drivers may import the pure shell modules only (M4)', async () => {
+    expect(await ruleIds('src/drivers/ok.ts', "import { handleInput } from '../shell/input.ts';\nexport const y = handleInput;\n"))
+      .toEqual([]);
+    expect(await ruleIds('src/drivers/bad.ts', "import { createSession } from '../shell/session.ts';\nexport const y = createSession;\n"))
+      .toContain('no-restricted-imports');
+  });
+
+  it('a pure shell module cannot use the DOM or the clock', async () => {
+    expect(await ruleIds('src/shell/input.ts', 'export const w = window.innerWidth;\n')).toContain('no-restricted-globals');
+    expect(await ruleIds('src/shell/layout.ts', 'export const t = Date.now();\n')).toContain('no-restricted-globals');
+  });
+
   it('the shell may import the core', async () => {
     expect(await ruleIds('src/shell/ok.ts', "import { step } from '../core/index.ts';\nexport const y = step;\n"))
       .toEqual([]);

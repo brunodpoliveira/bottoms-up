@@ -10,6 +10,13 @@ export interface Scenario {
   readonly description: string;
   readonly ticks: number;
   readonly driver: Driver;
+  /**
+   * A driver with memory needs a new instance for each run. When set, `runScenario` calls it
+   * with the seed and uses its driver instead of `driver` (M4 contract).
+   */
+  readonly makeDriver?: (seed: number) => Driver;
+  /** The seeds of the golden hashes. Default: 1, 2 and 3. Whole shifts use fewer, to keep `verify` short. */
+  readonly goldenSeeds?: readonly number[];
 }
 
 export const SCENARIOS: readonly Scenario[] = [
