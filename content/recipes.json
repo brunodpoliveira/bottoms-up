@@ -1,1 +1,61 @@
-[]
+[
+  {
+    "id": "screwdriver",
+    "name": "Screwdriver",
+    "glassId": "highball",
+    "iceScoops": 2,
+    "ingredients": [
+      { "ingredientId": "vodka", "amountTenthsMl": 444 },
+      { "ingredientId": "orange-juice", "amountTenthsMl": 1035 }
+    ],
+    "method": "stir",
+    "garnishId": null,
+    "priceCents": 800
+  },
+  {
+    "id": "cuba-libre",
+    "name": "Cuba Libre",
+    "glassId": "highball",
+    "iceScoops": 2,
+    "ingredients": [
+      { "ingredientId": "rum", "amountTenthsMl": 444 },
+      { "ingredientId": "cola", "amountTenthsMl": 1183 }
+    ],
+    "method": "build",
+    "garnishId": "lime-wedge",
+    "priceCents": 800
+  },
+  {
+    "id": "gin-and-tonic",
+    "name": "Gin and Tonic",
+    "glassId": "highball",
+    "iceScoops": 2,
+    "ingredients": [
+      { "ingredientId": "gin", "amountTenthsMl": 444 },
+      { "ingredientId": "tonic", "amountTenthsMl": 1183 }
+    ],
+    "method": "build",
+    "garnishId": "lime-wedge",
+    "priceCents": 850
+  },
+  {
+    "id": "tequila-shot",
+    "name": "Tequila Shot",
+    "glassId": "shot",
+    "iceScoops": 0,
+    "ingredients": [{ "ingredientId": "tequila", "amountTenthsMl": 444 }],
+    "method": "build",
+    "garnishId": null,
+    "priceCents": 500
+  },
+  {
+    "id": "draft-beer",
+    "name": "Draft Beer",
+    "glassId": "pint",
+    "iceScoops": 0,
+    "ingredients": [{ "ingredientId": "beer", "amountTenthsMl": 4732 }],
+    "method": "build",
+    "garnishId": null,
+    "priceCents": 600
+  }
+]

@@ -1,1 +1,7 @@
-[]
+[
+  { "id": "shot", "name": "Shot", "capacityTenthsMl": 600 },
+  { "id": "rocks", "name": "Rocks", "capacityTenthsMl": 3000 },
+  { "id": "highball", "name": "Highball", "capacityTenthsMl": 3500 },
+  { "id": "pint", "name": "Pint", "capacityTenthsMl": 5700 },
+  { "id": "martini", "name": "Martini", "capacityTenthsMl": 2000 }
+]
