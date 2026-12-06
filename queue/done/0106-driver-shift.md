@@ -49,3 +49,10 @@ Write the structural driver (HARNESS.md section 3) and a `shift` scenario. The d
 - Run folder: runs/task-0106-driver-shift/20261206-183052
 - Time: 6.0 min. Tokens: 1.80 M.
 - The branch task/0106-driver-shift stays for review.
+
+## Lead note (2026-12-06)
+
+- The failure came from the harness, not from this task. Verify on main failed only on the idle step time (p99 0.512 ms at a load of 6.5).
+- Fix: 4860105 (best of 3 runs) and 7836cd3 (no timing check above 1 load for each core, a 30 s test cap).
+- The lead restored the merge in 652f6f4.
+- Proof: runs/20261206-184106-sweep-163182 (shift, seeds 1-10, CLEAN) and runs/20261206-184617-verify-165694 (CLEAN).
