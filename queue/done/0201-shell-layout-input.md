@@ -65,3 +65,10 @@ Read first: `docs/CONTRACT.md` section 7, `docs/GDD.md` sections 4, 5 and 12, `s
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
+
+## Runner report (2026-12-06T22:19:53.760Z)
+
+- Result: DONE
+- Reason: merged, verify on main CLEAN (CLEAN runs/20261206-191931-verify-194120 (22.3 s))
+- Run folder: runs/task-0201-shell-layout-input/20261206-191127
+- Time: 8.4 min. Tokens: 1.79 M.
