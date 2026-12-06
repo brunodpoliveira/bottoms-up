@@ -1,6 +1,6 @@
 # Bottoms Up — Game Design Document
 
-Draft 0.1, 2026-12-06. Status: for Bruno's review. Every number is a first proposal. Section 13 lists the open questions.
+Draft 0.2, 2026-12-06. Status: for Bruno's review. Every number is a first proposal. Draft 0.2 adds the answers of round 4. Section 13 lists the open questions.
 
 Sources: `docs/RULINGS.md` (Bruno's words) and `docs/PROJECT.md` (the intake).
 
@@ -49,7 +49,7 @@ The shift ends when the clock reaches closing time. The summary shows cash, tips
 | Refuse service / cut off | Right-click the customer, then pick "Cut off" or "Refuse" |
 | Comp a drink | Right-click the customer, then pick "On the house" before you serve |
 
-Open: does the clock stop while the recipe book is open? See section 13.
+The clock runs while the recipe book is open (Bruno, round 4). So a player who knows the recipes is faster. A career upgrade gives a cheat sheet card.
 
 ## 5. The pour
 
@@ -176,7 +176,7 @@ Regulars are named customers who come back across nights. Each regular has:
 
 Talking takes no input in the first version. The lines show in speech bubbles while the player works. A later version can add choices.
 
-The regulars and their stories are original to Bottoms Up. The designer agent proposes them to Bruno.
+Each regular has a small story arc, told in small talk across nights. The game has no main plot (Bruno, round 4). The regulars and their arcs are original to Bottoms Up. The designer agent proposes them to Bruno after the setting is chosen.
 
 ## 9. The shift
 
@@ -229,19 +229,18 @@ In the first slice: the pour, glasses, ice, methods, garnish, grading, mood, tip
 
 Not in the first slice: ID checks, cut off, pass out, regulars, conversation, modes, upgrades, sound, final art.
 
-## 12. Look and sound
+## 12. Tone, look and sound
 
+- **Rating: 16+ comedy** (Bruno, round 4). Cartoon vomit and passing out. No gore. Mild swearing only.
+- **No real brands** (Bruno, round 4). Bottles use generic or invented labels. Invented labels can carry jokes.
+- **Language:** English first (Bruno, round 4). All player text lives in content files from the start, so a PT-BR file can come later with no code change.
+- **Setting and decade:** chosen after the first slice, together with the art (Bruno, round 4). The greybox stays neutral until then.
 - **Greybox first.** The first slice uses plain shapes, flat colors and text labels. Bruno picks the art direction after the first slice plays well.
 - The screen layout keeps the four key reads in fixed places: the customers and their moods (top), the glass and the contents panel (center), the bottles and tools (bottom), the clock and cash (corner).
 - Sound comes after the first slice: pour sounds that change with the fill level, ice, the shaker, crowd noise, and short reaction sounds.
 
 ## 13. Open for Bruno
 
-1. Does the clock stop while the recipe book is open? Proposal: no, the clock runs. A career upgrade gives a cheat sheet card.
-2. Is there a content rating target? The game shows alcohol and vomit as comedy. Proposal: 16+ in tone, no real brands.
-3. Do drinks use real brand names? Proposal: no. Generic or invented labels only.
-4. Setting and era of the bar: a modern city bar, a 1990s bar, a dive bar, a beach bar? This drives the art and the regulars later.
-5. Is there a story across nights (the regulars' arcs, a bar owner, a rival bar)? Or is the story only small talk?
-6. Language: English only, or English and Portuguese?
-7. Is a nightly token or cost limit needed for the overnight runner?
-8. Does the PC have a UPS, and does it crash or freeze often?
+1. The setting and decade of the bar. Ask after the first slice plays well, together with the art direction.
+2. The cast of regulars and their arcs. Ask after the setting is chosen.
+3. The numbers in sections 5 to 9. A playtest of the first slice tunes them.

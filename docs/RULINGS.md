@@ -39,3 +39,16 @@ Customer systems, Bruno's words:
 | Agent hours | Day 1 slot, night 2 slots (recommended option) |
 | Branches | Commit to main directly |
 | First mode after the first slice | Nights with cash goals (recommended option) |
+
+## Round 4 — the open questions of GDD draft 0.1 (2026-12-06)
+
+| Question | Bruno's answer |
+|---|---|
+| Does the clock stop while the recipe book is open? | Clock runs (recommended option) |
+| Real brand names? | No, generic or invented (recommended option) |
+| Setting and decade of the bar | Decide after the first slice |
+| Story across nights | Regulars' arcs only (recommended option) |
+| Content rating | 16+ comedy (recommended option) |
+| Languages | English first, PT-BR later (recommended option) |
+| Nightly limit for the runner | Cap by tokens: 20 M tokens a night (recommended option) |
+| UPS and crashes | Has a UPS, stable |

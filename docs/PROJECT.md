@@ -32,7 +32,7 @@ The intake answers. Every later document reads its values from here. The source 
 - Node 22.22.1 is installed. pnpm is not installed. M0 enables it with corepack.
 - RAM kept free for Bruno: 6 GB (decided by agent: Bruno runs Unity, Blender and RFab jobs on the same PC).
 - Agent hours: day 1 runner slot, night 2 runner slots. Night is 23:00-07:00 (hours decided by agent).
-- Crash history / UPS: not asked yet. The runner resumes after a reboot in any case.
+- Crash history / UPS: the PC has a UPS and is stable (Bruno, round 4). The runner uses the standard resume after a reboot.
 - Disk warning: the free disk gate is 10 GB. Only 23 GB is above the gate now. Keep worktrees code-only.
 
 ## Quality
@@ -43,7 +43,7 @@ The intake answers. Every later document reads its values from here. The source 
 ## Process
 - Branch rule: commit to main directly (Bruno, round 3). Interactive sessions commit when the task works, by Bruno's global rule. Runner tasks work in a worktree and the runner merges to main only when `verify` is CLEAN and the critic passes.
 - Push / PR / deploy: the remote is the private repo `brunodpoliveira/bottoms-up`. Push only when Bruno says so. No pull requests and no deploy unless Bruno asks.
-- Nightly limit: not set yet (open for Bruno).
+- Nightly limit: 20 M tokens a night (Bruno, round 4). The runner adds the token usage from the `claude -p` JSON output. It starts no new task above the cap.
 - Report channel: `runs/NIGHT-REPORT.md` for the runner, and the agent's final report in chat (decided by agent).
 - Writing style: ASD-STE100 Simplified Technical English, STE-flavored mode. Check prose with `python3 ~/.claude/skills/ste-writing/ste-lint.py --fail-over 2.5 FILE`.
 
