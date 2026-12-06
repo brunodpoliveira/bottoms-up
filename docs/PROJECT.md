@@ -62,7 +62,7 @@ The intake answers. Every later document reads its values from here. The source 
 |---|---|---|
 | M0 | Harness: pnpm, typecheck, lint with import rules, Vitest, `verify`, `bu run`, `bu triage`, run folders, seeded RNG, empty core | done 2026-12-06 |
 | M1 | Overnight runner and queue | done 2026-12-06. Bruno had the timer installed on 2026-12-06. |
-| M2 | Core of the first slice: pour, glasses, recipes, grading, customers, mood, tips, shift | not started |
+| M2 | Core of the first slice: pour, glasses, recipes, grading, customers, mood, tips, shift | contract done 2026-12-06. Tasks 0101-0106 in the queue. |
 | M3 | Shell of the first slice: greybox bar on Canvas, mouse input, `bu shots`, `bu perf` | not started |
 | M4 | Real-input driver and seed sweep | not started |
 
