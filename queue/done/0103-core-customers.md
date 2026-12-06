@@ -45,3 +45,10 @@ Implement `src/core/customers.ts` (GDD sections 8.1, 8.3 and 9): `customersTick`
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
+
+## Runner report (2026-12-06T21:26:29.996Z)
+
+- Result: DONE
+- Reason: merged, verify on main CLEAN (CLEAN runs/20261206-182610-verify-153151 (18.9 s))
+- Run folder: runs/task-0103-core-customers/20261206-182138
+- Time: 4.8 min. Tokens: 1.21 M.
