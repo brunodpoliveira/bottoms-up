@@ -21,6 +21,11 @@ if [[ -z "${BU_CLAUDE:-}" || ! -x "$BU_CLAUDE" ]]; then
 fi
 export BU_CLAUDE
 
+# status only reads files: it needs no slot.
+if [[ "${1:-tick}" == status ]]; then
+  cd "$REPO" && exec "$REPO/node_modules/.bin/tsx" "$REPO/tools/runner/run-next.ts" status
+fi
+
 hour=$((10#$(date +%H)))
 if (( hour >= 23 || hour < 7 )); then slots="${BU_SLOTS_NIGHT:-2}"; else slots="${BU_SLOTS_DAY:-1}"; fi
 
