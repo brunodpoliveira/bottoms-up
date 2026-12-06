@@ -2,27 +2,27 @@
 // It reads the state and the recent events. It never changes them.
 
 import type { ContentBundle, Glass } from '../content/schema.ts';
-import { barMinute, DRUNK_LEVELS, GRADES, type Customer, type GameEvent, type GameState, type StepContext } from '../core/index.ts';
+import { barMinute, DRUNK_LEVELS, GRADES, type Customer, type GameEvent, type GameState, type Grade, type StepContext } from '../core/index.ts';
+import {
+  BOOK_CLOSE, BOOK_DETAIL, BOOK_HEADER_H, BOOK_PANEL, BOOK_SEARCH, bookRegions, inBook, inside, recipeLines, shownRecipe, type BookState, type Rect,
+} from './book.ts';
 import { COLORS, ingredientColors, moodColor } from './colors.ts';
+import { popupLife, popupsFrom, popupText, VOMIT_LINES, type Popup } from './feedback.ts';
 import type { Units } from './hook.ts';
-import type { InputState } from './input.ts';
-import { LOGICAL_H, LOGICAL_W, METHODS, type Layout, type Region } from './layout.ts';
-import type { Text, TextVars } from './text.ts';
+import { menuRegions, type InputState } from './input.ts';
+import { hitTest, LOGICAL_H, LOGICAL_W, METHODS, type Layout, type Region } from './layout.ts';
+import type { Text } from './text.ts';
 import { formatAmount, formatClock, formatMoney } from './units.ts';
-
-/** A rejected command shows a hint for this many ticks (1 s). */
-export const HINT_TICKS = 60;
 
 export interface View {
   readonly state: GameState;
   readonly recent: readonly GameEvent[];
   readonly layout: Layout;
   readonly units: Units;
+  /** The input state: the pointer for the hover, the menu, the armed free drink and the open book. */
   readonly input: InputState;
   readonly bot: boolean;
   readonly paused: boolean;
-  /** The recipe book is open. Task 0203 draws the book. */
-  readonly bookOpen: boolean;
 }
 
 /** Name and color lookups, made one time for each content bundle. */
@@ -38,11 +38,27 @@ export interface Renderer {
   /** The panels of the layout by kind. */
   readonly hud: Region | undefined;
   readonly contents: Region | undefined;
+  /** The customer region of each spot. */
+  readonly spotRegions: readonly (Region | undefined)[];
+  readonly mat: Region | undefined;
+  /**
+   * The last spot of each customer that the renderer saw. A popup of a customer who left
+   * (a walkout, a vomit) still finds its spot. It is a draw cache, not game state.
+   */
+  readonly spotOf: Map<number, number>;
+  /** The tick of the last drawn frame. A lower tick means a new shift: the cache clears. */
+  lastTick: number;
 }
 
 export function createRenderer(content: ContentBundle, t: Text, layout: Layout): Renderer {
   const names = (list: readonly { id: string; name: string }[]) => new Map(list.map((x) => [x.id, x.name]));
+  const spotRegions: (Region | undefined)[] = [];
+  for (const r of layout.regions) if (r.kind === 'customer' && r.index !== undefined) spotRegions[r.index] = r;
   return {
+    spotRegions,
+    mat: layout.regions.find((r) => r.kind === 'mat'),
+    spotOf: new Map(),
+    lastTick: -1,
     ctx: { content },
     t,
     colors: ingredientColors(content.ingredients),
@@ -59,6 +75,22 @@ export function createRenderer(content: ContentBundle, t: Text, layout: Layout):
 type G = CanvasRenderingContext2D;
 
 const FONT = 'system-ui, sans-serif';
+
+/** The outline of the region under the pointer. */
+const HOVER = '#7fd1ff';
+/** The dark back of a popup. */
+const POPUP_BACK = '#141518';
+/** The colors of the free drink tag and the book panel. */
+const COMP_TAG = '#2f7d3a';
+const BOOK_BACK = '#2a2c31';
+
+const GRADE_COLORS: Readonly<Record<Grade, string>> = {
+  perfect: COLORS.moodHigh,
+  good: COLORS.accent,
+  ok: COLORS.moodMid,
+  bad: COLORS.spill,
+  wrong: COLORS.spill,
+};
 
 function font(g: G, px: number, bold = false): void {
   g.font = `${bold ? 'bold ' : ''}${px}px ${FONT}`;
@@ -97,22 +129,18 @@ export function idText(t: Text, group: DynamicGroup, id: string): string {
 export const DYNAMIC_KEYS = {
   units: ['ml', 'oz'],
   drunk: DRUNK_LEVELS,
-  method: METHODS,
+  method: [...METHODS, 'build'],
   'method.done': METHODS,
   grade: GRADES,
+  'feedback.vomit': Array.from({ length: VOMIT_LINES }, (_, i) => String(i)),
 } as const satisfies Record<string, readonly string[]>;
 
 export type DynamicGroup = keyof typeof DYNAMIC_KEYS;
 
-/** `t(key)`, or `t(fallback)` when the key is not in the strings. */
-function textOr(t: Text, key: string, fallback: string, vars?: TextVars): string {
-  const s = t(key, vars);
-  return s === `[${key}]` ? t(fallback, vars) : s;
-}
-
 // ---------------------------------------------------------------- the bar
 
 export function drawBar(g: G, r: Renderer, v: View): void {
+  rememberSpots(r, v.state);
   g.textBaseline = 'middle';
   g.fillStyle = COLORS.background;
   g.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
@@ -136,7 +164,42 @@ export function drawBar(g: G, r: Renderer, v: View): void {
   }
   if (r.contents) drawContents(g, r, v, r.contents);
   if (r.hud) drawHud(g, r, v, r.hud);
-  drawNotes(g, r, v);
+  const popups = popupsFrom(v.recent, v.state.tick);
+  drawNotes(g, r, v, popups);
+  drawHover(g, v);
+  // The popups at the bar, then the book over them, then the hints at the pointer and the menu over all.
+  for (const p of popups) if (p.anchor !== 'pointer' && p.anchor !== 'banner') drawPopup(g, r, v, p);
+  if (v.input.book !== null) drawBook(g, r, v, v.input.book);
+  for (const p of popups) if (p.anchor === 'pointer') drawPopup(g, r, v, p);
+  drawMenu(g, r, v);
+}
+
+function rememberSpots(r: Renderer, state: GameState): void {
+  if (state.tick < r.lastTick) r.spotOf.clear();
+  r.lastTick = state.tick;
+  for (const c of state.customers) r.spotOf.set(c.id, c.spot);
+}
+
+/** The spot of a customer: from the cache, else from a `customer_arrived` event. */
+function spotFor(r: Renderer, v: View, customerId: number): number | undefined {
+  const known = r.spotOf.get(customerId);
+  if (known !== undefined) return known;
+  const e = v.recent.find((x) => x.name === 'customer_arrived' && x.detail.customerId === customerId);
+  return typeof e?.detail.spot === 'number' ? e.detail.spot : undefined;
+}
+
+/** An outline on the clickable region under the pointer. */
+function drawHover(g: G, v: View): void {
+  const { x, y } = v.input.pointer;
+  if (v.input.menu !== null || (v.input.book !== null && inBook(x, y))) return;
+  const hit = hitTest(v.layout, x, y, 'bar');
+  if (hit !== null) outline(g, hit);
+}
+
+function outline(g: G, reg: { x: number; y: number; w: number; h: number }): void {
+  g.strokeStyle = HOVER;
+  g.lineWidth = 3;
+  g.strokeRect(reg.x + 1.5, reg.y + 1.5, reg.w - 3, reg.h - 3);
 }
 
 function drawSpot(g: G, r: Renderer, v: View, reg: Region): void {
@@ -189,8 +252,11 @@ function drawCustomer(g: G, r: Renderer, v: View, reg: Region, c: Customer): voi
   font(g, 15);
   label(g, idText(t, 'drunk', c.drunkLevel), x, reg.y + 86, cx - 40 - x, c.drunkLevel === 'sober' ? COLORS.textDim : COLORS.accent);
   if (v.input.compFor === c.id) {
-    font(g, 14, true);
-    label(g, t('menu.on-the-house'), x, reg.y + 110, cx - 40 - x, COLORS.moodHigh);
+    // The "On the house" tag: the next drink to this customer is free.
+    const tag = { x, y: reg.y + 100, w: cx - 40 - x, h: 22 };
+    box(g, tag, COMP_TAG, COLORS.moodHigh, 2);
+    font(g, 12, true);
+    label(g, t('menu.armed'), tag.x + tag.w / 2, tag.y + tag.h / 2 + 1, tag.w - 6, '#ffffff', 'center');
   }
   // The mood bar, 0 to 100.
   font(g, 15);
@@ -394,7 +460,7 @@ function drawTool(g: G, reg: Region, name: string, note: string | null, swatch: 
   }
 }
 
-function drawButton(g: G, reg: Region, text: string): void {
+function drawButton(g: G, reg: Rect, text: string): void {
   box(g, reg, COLORS.button, COLORS.panelEdge);
   font(g, 16, true);
   label(g, text, reg.x + reg.w / 2, reg.y + reg.h / 2, reg.w - 8, COLORS.buttonText, 'center');
@@ -413,21 +479,24 @@ function drawHud(g: G, r: Renderer, v: View, reg: Region): void {
   label(g, t('hud.tips', { amount: formatMoney(v.state.stats.tipsCents, t) }), x, reg.y + 94, w, COLORS.textDim);
 }
 
-/** The free area left of the mat: the last call banner, the hint of a rejected command and the bot note. */
-function drawNotes(g: G, r: Renderer, v: View): void {
+/**
+ * The free area left of the mat: the last call banner and the bot note.
+ * For 3 s after the `last_call` event the banner is large. After that it stays small until the bar closes.
+ */
+function drawNotes(g: G, r: Renderer, v: View, popups: readonly Popup[]): void {
   const area = { x: 16, y: 240, w: 480, h: 216 };
-  if (v.state.phase === 'last_call') {
-    const banner = { x: area.x, y: area.y, w: area.w, h: 72 };
-    box(g, banner, COLORS.banner, '#e87a6f', 2);
-    font(g, 34, true);
-    label(g, r.t('hud.last-call'), banner.x + banner.w / 2, banner.y + 28, banner.w - 16, '#ffffff', 'center');
+  const fresh = popups.find((p) => p.anchor === 'banner');
+  if (fresh || v.state.phase === 'last_call') {
+    const banner = { x: area.x, y: area.y, w: area.w, h: fresh ? 132 : 72 };
+    box(g, banner, COLORS.banner, fresh ? '#ffffff' : '#e87a6f', fresh ? 4 : 2);
+    font(g, fresh ? 44 : 34, true);
+    label(g, r.t('hud.last-call'), banner.x + banner.w / 2, banner.y + (fresh ? 38 : 28), banner.w - 16, '#ffffff', 'center');
     font(g, 15);
-    label(g, r.t('hud.last-call-note'), banner.x + banner.w / 2, banner.y + 56, banner.w - 16, '#ffe0dc', 'center');
-  }
-  const hint = lastRejection(v.recent, v.state.tick);
-  if (hint !== null) {
-    font(g, 22, true);
-    label(g, textOr(r.t, `hint.${hint}`, 'hint.rejected'), area.x + area.w / 2, area.y + 112, area.w, COLORS.hint, 'center');
+    label(g, r.t('hud.last-call-note'), banner.x + banner.w / 2, banner.y + (fresh ? 76 : 56), banner.w - 16, '#ffe0dc', 'center');
+    if (fresh) {
+      font(g, 18, true);
+      label(g, popupText(fresh, r.t), banner.x + banner.w / 2, banner.y + 108, banner.w - 16, COLORS.pourHighlight, 'center');
+    }
   }
   const notes = [v.bot ? r.t('shell.bot') : null, v.paused ? r.t('shell.paused') : null].filter((s) => s !== null);
   if (notes.length > 0) {
@@ -436,15 +505,128 @@ function drawNotes(g: G, r: Renderer, v: View): void {
   }
 }
 
-/** The reason of the last rejected command in the last HINT_TICKS ticks, or null. */
-export function lastRejection(recent: readonly GameEvent[], tick: number): string | null {
-  for (let i = recent.length - 1; i >= 0; i--) {
-    const e = recent[i]!;
-    if (e.time < tick - HINT_TICKS) return null;
-    // A release after a rejected pour start gives `not_pouring`. The first reason is the useful one.
-    if (e.name === 'command_rejected' && e.detail.reason !== 'not_pouring') return String(e.detail.reason);
+// ---------------------------------------------------------------- popups
+
+function popupColor(p: Popup): string {
+  switch (p.kind) {
+    case 'grade': return GRADE_COLORS[p.vars.grade as Grade] ?? COLORS.text;
+    case 'payment': return COLORS.accent;
+    case 'mood': return Number(p.vars.delta) > 0 ? COLORS.moodHigh : COLORS.moodLow;
+    case 'spill': return COLORS.spill;
+    case 'vomit': return '#c8d65a';
+    case 'walkout': return COLORS.spill;
+    case 'rejected': return COLORS.hint;
+    case 'last_call': return COLORS.pourHighlight;
   }
-  return null;
+}
+
+/** The point and the text size of a popup, or null when its place is not known. */
+function popupPlace(r: Renderer, v: View, p: Popup): { x: number; y: number; px: number; align: CanvasTextAlign } | null {
+  if (p.anchor === 'mat' || (p.anchor === 'pointer' && v.bot)) {
+    return r.mat ? { x: r.mat.x + r.mat.w / 2, y: r.mat.y + (p.anchor === 'mat' ? 56 : 96), px: 18, align: 'center' } : null;
+  }
+  if (p.anchor === 'pointer') {
+    const { x, y } = v.input.pointer;
+    return { x: Math.min(LOGICAL_W - 160, Math.max(160, x)), y: Math.max(24, y - 30), px: 18, align: 'center' };
+  }
+  const spot = p.customerId === null ? undefined : spotFor(r, v, p.customerId);
+  const reg = spot === undefined ? undefined : r.spotRegions[spot];
+  if (!reg) return null;
+  const cx = reg.x + reg.w / 2;
+  switch (p.anchor) {
+    case 'grade': return { x: cx, y: reg.y + 33, px: 24, align: 'center' };
+    case 'payment': return { x: cx, y: reg.y + 136, px: 18, align: 'center' };
+    case 'mood': return { x: reg.x + reg.w - 12, y: reg.y + 168, px: 16, align: 'right' };
+    default: return { x: cx, y: reg.y + 104, px: 18, align: 'center' };
+  }
+}
+
+/** One popup: a text on a dark back. It rises a little and fades in its last third. */
+function drawPopup(g: G, r: Renderer, v: View, p: Popup): void {
+  const at = popupPlace(r, v, p);
+  if (at === null) return;
+  const life = popupLife(p, v.state.tick);
+  const text = popupText(p, r.t);
+  font(g, at.px, true);
+  const w = Math.min(320, g.measureText(text).width) + 16;
+  const h = at.px + 10;
+  const y = at.y - Math.round((1 - life) * 10);
+  const x = at.align === 'center' ? at.x - w / 2 : at.align === 'right' ? at.x - w : at.x;
+  g.globalAlpha = Math.min(1, life * 3);
+  g.fillStyle = POPUP_BACK;
+  g.fillRect(x, y - h / 2, w, h);
+  label(g, text, x + w / 2, y + 1, w - 8, popupColor(p), 'center');
+  g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- the free drink menu
+
+function drawMenu(g: G, r: Renderer, v: View): void {
+  const menu = v.input.menu;
+  if (menu === null) return;
+  const customer = v.state.customers.find((c) => c.id === menu.customerId);
+  for (const item of menuRegions(v.input)) {
+    box(g, item, COLORS.button, COLORS.text, 2);
+    const used = customer?.compUsed === true;
+    font(g, 17, true);
+    label(g, r.t('menu.on-the-house'), item.x + item.w / 2, item.y + (used ? 17 : item.h / 2), item.w - 12, used ? COLORS.textDim : COLORS.buttonText, 'center');
+    if (used) {
+      font(g, 12);
+      label(g, r.t('menu.comp-used'), item.x + item.w / 2, item.y + 36, item.w - 12, COLORS.textDim, 'center');
+    }
+    if (inside(item, v.input.pointer.x, v.input.pointer.y)) outline(g, item);
+  }
+}
+
+// ---------------------------------------------------------------- the recipe book
+
+function drawBook(g: G, r: Renderer, v: View, book: BookState): void {
+  const { t } = r;
+  const recipes = r.ctx.content.recipes;
+  const { x: px, y: py } = v.input.pointer;
+  box(g, BOOK_PANEL, BOOK_BACK, COLORS.panelEdge, 2);
+
+  // The header: the title, the clock (it runs while the book is open) and the close button.
+  font(g, 24, true);
+  label(g, t('book.title'), BOOK_PANEL.x + 16, BOOK_HEADER_H / 2, 220, COLORS.text);
+  font(g, 22, true);
+  label(g, formatClock(barMinute(v.state.tick, r.ctx)), BOOK_CLOSE.x - 16, BOOK_HEADER_H / 2, 120,
+    v.state.phase === 'open' ? COLORS.textDim : COLORS.spill, 'right');
+  drawButton(g, BOOK_CLOSE, t('book.close'));
+
+  // The search box. The query, or a hint while it is empty.
+  box(g, BOOK_SEARCH, COLORS.moodBack, COLORS.accent, 2);
+  font(g, 20);
+  const sx = BOOK_SEARCH.x + 12;
+  const sy = BOOK_SEARCH.y + BOOK_SEARCH.h / 2;
+  if (book.query === '') label(g, t('book.search-hint'), sx, sy, BOOK_SEARCH.w - 24, COLORS.textDim);
+  else label(g, `${book.query}_`, sx, sy, BOOK_SEARCH.w - 24, COLORS.text);
+
+  // The A-Z list.
+  const shown = shownRecipe(recipes, book);
+  const rows = bookRegions(recipes, book).filter((reg) => reg.kind === 'book-recipe');
+  for (const row of rows) {
+    const on = row.id === shown?.id;
+    box(g, row, on ? '#4b4630' : COLORS.panel, on ? COLORS.accent : COLORS.panelEdge, on ? 2 : 1);
+    font(g, 17, on);
+    label(g, r.recipeNames.get(row.id ?? '') ?? '', row.x + 12, row.y + row.h / 2, row.w - 24, on ? COLORS.pourHighlight : COLORS.text);
+    if (inside(row, px, py)) outline(g, row);
+  }
+  if (inside(BOOK_CLOSE, px, py)) outline(g, BOOK_CLOSE);
+
+  // The lines of the shown recipe.
+  const d = BOOK_DETAIL;
+  if (shown === null) {
+    font(g, 17);
+    label(g, t('book.none'), BOOK_PANEL.x + 16, d.y + 24, BOOK_PANEL.w - 32, COLORS.textDim);
+  } else {
+    font(g, 20, true);
+    label(g, shown.name, d.x, d.y + 14, d.w, COLORS.accent);
+    font(g, 17);
+    recipeLines(shown, r.ctx.content, v.units, t).forEach((line, i) => label(g, line, d.x, d.y + 50 + i * 28, d.w, COLORS.text));
+  }
+  font(g, 13);
+  label(g, t('book.keys'), BOOK_PANEL.x + BOOK_PANEL.w / 2, LOGICAL_H - 18, BOOK_PANEL.w - 32, COLORS.textDim, 'center');
 }
 
 // ---------------------------------------------------------------- the summary screen
@@ -485,6 +667,7 @@ export function drawSummary(g: G, r: Renderer, v: View): void {
   for (const reg of v.layout.summary) {
     if (reg.kind !== 'new-shift') continue;
     box(g, reg, COLORS.accent, '#ffe7a3', 2);
+    if (inside(reg, v.input.pointer.x, v.input.pointer.y)) outline(g, reg);
     font(g, 24, true);
     label(g, t('summary.new-shift'), reg.x + reg.w / 2, reg.y + reg.h / 2, reg.w - 16, '#202020', 'center');
     font(g, 15);

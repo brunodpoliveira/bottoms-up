@@ -2,7 +2,9 @@
 // It reads GameState and never changes it. It gives core commands and shell UI actions.
 // GDD section 4 gives the controls.
 
+import type { Recipe } from '../content/schema.ts';
 import type { Command, GameState } from '../core/index.ts';
+import { bookHit, bookKey, inBook, openBook, type BookState } from './book.ts';
 import { contains, hitTest, LOGICAL_H, LOGICAL_W, type Layer, type Layout, type Region } from './layout.ts';
 
 export type InputEvent =
@@ -29,6 +31,8 @@ export interface InputState {
   readonly menu: CustomerMenu | null;
   /** The customer whose next drink is free ("On the house"), or null. */
   readonly compFor: number | null;
+  /** The recipe book while it is open, else null. */
+  readonly book: BookState | null;
 }
 
 export interface InputResult {
@@ -40,7 +44,7 @@ export interface InputResult {
 export const MENU_ITEM = { id: 'on-the-house', w: 200, h: 48 } as const;
 
 export function initialInput(): InputState {
-  return { pointer: { x: 0, y: 0 }, pouring: false, dragging: false, menu: null, compFor: null };
+  return { pointer: { x: 0, y: 0 }, pouring: false, dragging: false, menu: null, compFor: null, book: null };
 }
 
 /** The item regions of the open menu. Empty when no menu is open. */
@@ -58,7 +62,11 @@ export function layerOf(game: GameState): Layer {
 const LEFT = 0;
 const RIGHT = 2;
 
-export function handleInput(input: InputState, ev: InputEvent, layout: Layout, game: GameState): InputResult {
+/**
+ * One pointer or key event. `recipes` gives the rows of the open book.
+ * While the book is open, it takes the clicks inside its panel and the keys. Clicks outside it reach the bar.
+ */
+export function handleInput(input: InputState, ev: InputEvent, layout: Layout, game: GameState, recipes: readonly Recipe[] = []): InputResult {
   if (ev.type === 'key') return onKey(input, ev.key);
   const moved: InputState = { ...input, pointer: { x: ev.x, y: ev.y } };
   if (ev.type === 'move') return result(moved);
@@ -67,22 +75,29 @@ export function handleInput(input: InputState, ev: InputEvent, layout: Layout, g
     const done = { ...moved, pouring: false, dragging: false, menu: null };
     return result(done, [], ev.type === 'down' && ev.button === LEFT && hit?.kind === 'new-shift' ? ['new_shift'] : []);
   }
-  return ev.type === 'down' ? onDown(moved, ev.button, ev.x, ev.y, layout, game) : onUp(moved, ev.button, ev.x, ev.y, layout, game);
+  return ev.type === 'down' ? onDown(moved, ev.button, ev.x, ev.y, layout, game, recipes) : onUp(moved, ev.button, ev.x, ev.y, layout, game);
 }
 
 function onKey(input: InputState, key: string): InputResult {
-  if (key === 'r' || key === 'R') return result(input, [], ['toggle_book']);
-  if (key === 'Escape') return result({ ...input, menu: null }, [], ['close']);
+  // Escape closes the menu and the book.
+  if (key === 'Escape') return result({ ...input, menu: null, book: null }, [], ['close']);
+  if (input.book !== null) {
+    // While the book is open, letter keys (the r key too) and Backspace edit the search text.
+    const book = bookKey(input.book, key);
+    return result(book === null ? input : { ...input, book });
+  }
+  if (key === 'r' || key === 'R') return result({ ...input, book: openBook() }, [], ['toggle_book']);
   return result(input);
 }
 
-function onDown(input: InputState, button: number, x: number, y: number, layout: Layout, game: GameState): InputResult {
+function onDown(input: InputState, button: number, x: number, y: number, layout: Layout, game: GameState, recipes: readonly Recipe[]): InputResult {
   // An open menu takes the next click: on its item it arms the free drink, elsewhere it only closes.
   if (input.menu !== null) {
     const item = menuRegions(input).find((r) => contains(r, x, y));
     const armed = item !== undefined && button === LEFT ? input.menu.customerId : input.compFor;
     return result({ ...input, menu: null, compFor: armed });
   }
+  if (input.book !== null && inBook(x, y)) return onBookDown(input, input.book, button, x, y, recipes);
   const hit = hitTest(layout, x, y, 'bar');
   if (hit === null) return result(input);
   if (button === RIGHT) return onRightDown(input, hit, x, y, game);
@@ -107,12 +122,21 @@ function onDown(input: InputState, button: number, x: number, y: number, layout:
     case 'customer':
       return onCustomer(input, hit, game);
     case 'book':
-      return result(input, [], ['toggle_book']);
+      return result({ ...input, book: input.book === null ? openBook() : null }, [], ['toggle_book']);
     case 'units':
       return result(input, [], ['toggle_units']);
     default:
       return result(input);
   }
+}
+
+/** A click inside the open book. It never gives a core command. */
+function onBookDown(input: InputState, book: BookState, button: number, x: number, y: number, recipes: readonly Recipe[]): InputResult {
+  if (button !== LEFT) return result(input);
+  const hit = bookHit(recipes, book, x, y);
+  if (hit?.kind === 'book-close') return result({ ...input, book: null }, [], ['close']);
+  if (hit?.kind === 'book-recipe' && hit.id !== undefined) return result({ ...input, book: { ...book, selected: hit.id } });
+  return result(input);
 }
 
 function onRightDown(input: InputState, hit: Region, x: number, y: number, game: GameState): InputResult {
@@ -132,7 +156,8 @@ function onUp(input: InputState, button: number, x: number, y: number, layout: L
   }
   if (input.dragging) {
     next = { ...next, dragging: false };
-    const hit = hitTest(layout, x, y, 'bar');
+    // A drop on the open book serves nobody.
+    const hit = input.book !== null && inBook(x, y) ? null : hitTest(layout, x, y, 'bar');
     if (hit?.kind === 'customer' && game.station.glassId !== null) {
       const served = serveTo(next, hit, game);
       return result(served.input, [...commands, ...served.commands]);

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createGame, snapshot, type Customer, type GameState, type StepContext } from '../src/core/index.ts';
 import { handleInput, initialInput, menuRegions, type InputEvent, type InputState } from '../src/shell/input.ts';
 import { computeLayout, type Region } from '../src/shell/layout.ts';
+import { bookRegions, inBook } from '../src/shell/book.ts';
 import { loadContext } from '../tools/content.ts';
 
 const ctx: StepContext = loadContext();
@@ -13,9 +14,11 @@ const at = (kind: Region['kind'], key?: string | number): Region => {
   if (!r) throw new Error(`no region ${kind} ${key}`);
   return r;
 };
-const mid = (r: Region) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
-const down = (r: Region, button = 0): InputEvent => ({ type: 'down', button, ...mid(r) });
-const up = (r: Region, button = 0): InputEvent => ({ type: 'up', button, ...mid(r) });
+/** A layout region, a menu item or a book region. */
+type Box = Pick<Region, 'x' | 'y' | 'w' | 'h'>;
+const mid = (r: Box) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+const down = (r: Box, button = 0): InputEvent => ({ type: 'down', button, ...mid(r) });
+const up = (r: Box, button = 0): InputEvent => ({ type: 'up', button, ...mid(r) });
 const key = (k: string): InputEvent => ({ type: 'key', key: k });
 
 /** A new game. The test sets the state fields that it needs; the shell never does. */
@@ -307,6 +310,100 @@ describe('UI actions', () => {
       withGlass(s);
     });
     expect(run(closed, [down(at('sink')), down(at('ice'))])).toMatchObject({ commands: [], ui: [] });
+  });
+});
+
+describe('the recipe book', () => {
+  const recipes = content.recipes;
+  /** Runs events with the recipes, so the open book takes its clicks. */
+  function runBook(g: GameState, events: InputEvent[], input: InputState = initialInput()) {
+    const commands = [];
+    const ui = [];
+    for (const ev of events) {
+      const r = handleInput(input, ev, layout, g, recipes);
+      input = r.input;
+      commands.push(...r.commands);
+      ui.push(...r.ui);
+    }
+    return { input, commands, ui };
+  }
+  const open = (): InputState => runBook(game(), [key('r')]).input;
+  const rowOf = (input: InputState, id: string) => bookRegions(recipes, input.book!).find((r) => r.kind === 'book-recipe' && r.id === id)!;
+
+  it('opens on the r key and on a click on the book button', () => {
+    expect(open().book).toEqual({ query: '', selected: null });
+    expect(runBook(game(), [down(at('book'))]).input.book).toEqual({ query: '', selected: null });
+  });
+
+  it('types letters in the search box while open, the r key too, and deletes with Backspace', () => {
+    const r = runBook(game(), [key('t'), key('o'), key('r'), key('Backspace'), key('n')], open());
+    expect(r.input.book?.query).toBe('ton');
+    expect(r.ui).toEqual([]);
+    expect(r.commands).toEqual([]);
+  });
+
+  it('closes on Escape and on its close button', () => {
+    const esc = runBook(game(), [key('Escape')], open());
+    expect(esc.input.book).toBeNull();
+    expect(esc.ui).toEqual(['close']);
+    const close = bookRegions(recipes, open().book!).find((r) => r.kind === 'book-close')!;
+    const click = runBook(game(), [down(close)], open());
+    expect(click.input.book).toBeNull();
+    expect(click.ui).toEqual(['close']);
+  });
+
+  it('selects a recipe on a click on its row, with no core command', () => {
+    const input = open();
+    const r = runBook(game(withGlass), [down(rowOf(input, 'screwdriver')), up(rowOf(input, 'screwdriver'))], input);
+    expect(r.input.book?.selected).toBe('screwdriver');
+    expect(r.commands).toEqual([]);
+  });
+
+  it('lets clicks outside the book reach the bar', () => {
+    const bottle = at('bottle', content.ingredients[0]!.id);
+    expect(inBook(bottle.x + bottle.w, bottle.y + bottle.h)).toBe(false);
+    const r = runBook(game(withGlass), [down(at('ice')), down(bottle)], open());
+    expect(r.commands).toEqual([{ kind: 'add_ice' }, { kind: 'pour_start', ingredientId: bottle.id }]);
+    expect(r.input.book).not.toBeNull();
+  });
+
+  it('keeps the bar under the book from the clicks', () => {
+    // The units button is under the book. A click there does not toggle the units.
+    const units = at('units');
+    expect(inBook(units.x + 1, units.y + 1)).toBe(true);
+    const r = runBook(game(), [down(units)], open());
+    expect(r.ui).toEqual([]);
+    expect(r.input.book).not.toBeNull();
+  });
+
+  it('stops a pour on an up inside the book', () => {
+    const input = open();
+    const r = runBook(game(withGlass), [down(at('bottle', content.ingredients[0]!.id)), up(rowOf(input, 'screwdriver'))], input);
+    expect(r.commands.map((c) => c.kind)).toEqual(['pour_start', 'pour_stop']);
+  });
+
+  it('serves nobody on a drop of the glass on the book', () => {
+    const g = game((s) => {
+      withGlass(s);
+      seat(s, 2);
+    });
+    const spot = at('customer', 2);
+    // The right edge of spot 2 is under the book.
+    const x = spot.x + spot.w - 2;
+    expect(inBook(x, spot.y + 10)).toBe(true);
+    const r = runBook(g, [down(at('mat')), { type: 'up', button: 0, x, y: spot.y + 10 }], open());
+    expect(r.commands).toEqual([]);
+  });
+
+  it('gives the menu the click before the book', () => {
+    let c!: Customer;
+    const g = game((s) => {
+      c = seat(s, 0);
+    });
+    const opened = runBook(g, [down(at('customer', 0), 2)], open());
+    const armed = runBook(g, [down(menuRegions(opened.input)[0]!)], opened.input);
+    expect(armed.input.compFor).toBe(c.id);
+    expect(armed.input.book).not.toBeNull();
   });
 });
 

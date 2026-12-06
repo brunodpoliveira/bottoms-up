@@ -2,6 +2,7 @@
 // The core steps at a fixed 60 Hz. Commands from the mouse apply at the next tick (CONTRACT section 7).
 
 import type { Command } from '../core/index.ts';
+import { openBook } from './book.ts';
 import { loadContent, problemLines, rawText } from './content.ts';
 import { parseShellOptions, recordFrame, type ShellHook, type Units } from './hook.ts';
 import { handleInput, initialInput, layerOf, type InputEvent, type InputState, type UiAction } from './input.ts';
@@ -67,13 +68,12 @@ function start(bundle: NonNullable<typeof content>): void {
 
   let units: Units = options.units ?? storedUnits() ?? 'ml';
   let session: Session = createSession({ seed: options.seed ?? clockSeed(), bot: options.bot, skip: options.skip }, ctx);
-  let input: InputState = initialInput();
+  // The URL option `book=1` opens the recipe book at the start.
+  let input: InputState = options.book ? { ...initialInput(), book: openBook() } : initialInput();
   let pending: Command[] = [];
   let paused = options.pause;
   let accMs = 0;
   let lastTime: number | null = null;
-  // The recipe book overlay comes in task 0203. The flag is kept here for it.
-  let bookOpen = options.book;
 
   function newShift(): void {
     session = createSession({ seed: clockSeed(), bot: options.bot, skip: 0 }, ctx);
@@ -83,19 +83,18 @@ function start(bundle: NonNullable<typeof content>): void {
     accMs = 0;
   }
 
+  /** The input state holds the book, so `toggle_book` and `close` need no work here. */
   function applyUi(actions: readonly UiAction[]): void {
     for (const a of actions) {
       if (a === 'toggle_units') {
         units = units === 'ml' ? 'oz' : 'ml';
         storeUnits(units);
-      } else if (a === 'toggle_book') bookOpen = !bookOpen;
-      else if (a === 'close') bookOpen = false;
-      else if (a === 'new_shift') newShift();
+      } else if (a === 'new_shift') newShift();
     }
   }
 
   function send(ev: InputEvent): void {
-    const r = handleInput(input, ev, layout, session.state);
+    const r = handleInput(input, ev, layout, session.state, bundle.recipes);
     input = r.input;
     // A bot session ignores the mouse commands. The shell actions still work.
     if (!session.bot) pending.push(...r.commands);
@@ -127,11 +126,17 @@ function start(bundle: NonNullable<typeof content>): void {
     if (input.pouring || input.dragging) send({ type: 'up', button: 0, x: input.pointer.x, y: input.pointer.y });
   });
   window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
+    // Browser shortcuts (Ctrl+R and the like) stay with the browser.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = input.book !== null;
+    // A held Backspace deletes more letters in the search box. Other held keys do not repeat.
+    if (e.repeat && !(typing && e.key === 'Backspace')) return;
     if (e.key === 'Enter' && layerOf(session.state) === 'summary') {
       newShift();
       return;
     }
+    // Space and Backspace must not scroll the page or go back while the player types.
+    if (typing && (e.key === ' ' || e.key === 'Backspace')) e.preventDefault();
     send({ type: 'key', key: e.key });
   });
 
@@ -149,7 +154,7 @@ function start(bundle: NonNullable<typeof content>): void {
           advance(session, commands);
         }
       }
-      const view = { state: session.state, recent: session.recent, layout, units, input, bot: session.bot, paused, bookOpen };
+      const view = { state: session.state, recent: session.recent, layout, units, input, bot: session.bot, paused };
       if (layerOf(session.state) === 'summary') drawSummary(g!, renderer, view);
       else drawBar(g!, renderer, view);
       hook.tick = session.state.tick;
