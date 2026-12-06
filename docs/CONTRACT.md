@@ -1,0 +1,87 @@
+# Contract — Bottoms Up
+
+The lead owns this file. Agents read it before every task and ask for changes in their reports. The paths below are the plan for M0. M0 creates them.
+
+## 1. Modules and ownership
+
+| Module | Paths | Owner | Notes |
+|---|---|---|---|
+| core: rules | `src/core/` | bottoms-up-game | Pour, grading, customers, mood, alcohol, shift. No DOM, no clock, no `Math.random`. |
+| core: contracts | `src/core/contracts/` | lead only | State types, event names, command types |
+| content: data | `content/*.json` | bottoms-up-content | Recipes, ingredients, glasses, customers, combos |
+| content: schema | `src/content/schema.ts` | lead only | Zod schemas. `content check` uses them. |
+| shell | `src/shell/` | bottoms-up-game | Canvas 2D renderer, mouse input, UI, settings (oz or ml) |
+| drivers | `src/drivers/` | bottoms-up-game | Structural driver and real-input driver |
+| tools | `tools/` | lead only | `verify`, `bu` CLI, runner, locks |
+| design docs | `docs/GDD.md`, `docs/RULINGS.md` | bottoms-up-designer | |
+| project docs | `docs/PROJECT.md`, `docs/CONTRACT.md`, `CLAUDE.md`, `.claude/agents/` | lead only | |
+
+## 2. Import directions
+
+```
+shell   -> core, content
+drivers -> core, content
+tools   -> everything
+core    -> content (types only)
+content -> nothing
+```
+
+Lint enforces these directions (M0).
+
+## 3. Events
+
+| Event | Detail | Emitted by |
+|---|---|---|
+| `run_started` | scenario, seed | core |
+| `driver_assist` | on / off, reason | drivers |
+| `run_finished` | result summary | core |
+| `customer_arrived` | customerId, spot | core |
+| `order_placed` | customerId, recipeId | core |
+| `glass_placed` | glassId | core |
+| `ice_added` | scoops | core |
+| `pour_started` | ingredientId | core |
+| `pour_stopped` | ingredientId, amountTenthsMl | core |
+| `spill` | ingredientId, amountTenthsMl | core |
+| `method_done` | method | core |
+| `garnish_added` | garnishId | core |
+| `drink_served` | customerId, recipeId, comp | core |
+| `drink_graded` | customerId, scorePct, grade, penalties[] | core |
+| `mood_changed` | customerId, from, to, cause | core |
+| `payment` | customerId, price, tip | core |
+| `drunk_level_changed` | customerId, from, to | core |
+| `incident` | customerId, kind (vomit, pass_out) | core |
+| `customer_left` | customerId, reason (served, angry, passed_out) | core |
+| `glass_dumped` | contents | core |
+| `shift_ended` | cash, tips, grades, incidents | core |
+
+Add an event here before code emits it.
+
+## 4. Budgets
+
+| Budget | Limit | Checked by |
+|---|---|---|
+| Core step, worst scenario | 0.5 ms | `pnpm bu run` stats |
+| Shell frame time, 95th percentile | 16.7 ms | `pnpm bu perf` |
+| `verify` | 2 min | `pnpm verify` prints its time |
+| `verify --changed` | 30 s | `pnpm verify --changed` prints its time |
+
+## 5. Machine budget
+
+| Item | Day | Night (23:00-07:00) |
+|---|---|---|
+| Runner slots | 1 | 2 |
+| Browser lock (`shots`, `perf`) | 1 | 1 |
+| Free RAM gate | 6 GB | 3 GB |
+| Free disk gate | 10 GB | 10 GB |
+| Out-of-memory order | tool runs set `oom_score_adj` to 1000 | same |
+
+Computed on 2026-12-06: 4 cores, 15 GB RAM, 33 GB free disk.
+
+## 6. Units, ids and naming
+
+- Amounts: integer tenths of a millilitre (`amountTenthsMl`). The shell converts for display. 1 oz = 29.5735 ml.
+- Time: integer ticks at 60 Hz. The bar clock is derived from ticks.
+- Money: integer cents.
+- Mood: integer 0 to 100.
+- Ids: kebab-case strings (`screwdriver`, `highball`, `orange-juice`).
+- Content files: one JSON file for each kind in `content/` (`recipes.json`, `ingredients.json`, `glasses.json`, `customers.json`, `combos.json`).

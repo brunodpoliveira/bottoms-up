@@ -1,0 +1,41 @@
+# Rulings
+
+The ledger of Bruno's decisions, by round. Each round keeps Bruno's own words. Agents add rounds at the end. Never edit an old round. A later round can overrule an earlier one, and it says so.
+
+## Round 0 — the request (2026-12-06)
+
+> so, bottoms up is my attempt at recreating a game i played the demo of in my childhood, last call. the first step is to setup the agents (see /home/pc/MEGA/code/agent-project-blueprint folder), setup the git repository, a initial draft for the game design document. feel free to interrogate me to get more details and hone in the details before any code is setup
+
+Ruling by the agent, accepted as the base rule: Bottoms Up is an **original** bartending game in the same genre. It uses the same kind of mechanics (hold to pour, a recipe book, customers who order). It does not copy the name, art, characters, UI layout or look of Last Call.
+
+## Round 1 — platform, pour, art, repo (2026-12-06)
+
+| Question | Bruno's answer |
+|---|---|
+| Platform and stack | Browser, TypeScript + Canvas (recommended option) |
+| Pour mechanic | "hold to pour, in ounces or ml/l" |
+| Art direction | Greybox first, decide later |
+| Repo | `~/MEGA/code/bottoms-up` + private GitHub repo |
+
+## Round 2 — units, first slice, customers, progression (2026-12-06)
+
+| Question | Bruno's answer |
+|---|---|
+| Units | Setting: oz or ml (recommended option) |
+| First slice | One shift, 5 recipes (recommended option) |
+| Customer systems | Mood meter + tips, ID checks, Drunkenness / cut off, Conversation / regulars. Also, verbatim below. |
+| Progression | "nights with cash goals, endless score attack, career with upgrades are all possibilities (also allows us to introduce more drinks by adding ingredients, and increaase difficulty)" |
+
+Customer systems, Bruno's words:
+
+> you can give a free drink to a customer to get a pissed-off customer better; a chance to recuperate lost mood
+> mood meter is affected by the drink quality: higher accuracy is better, wrong order drops it off; some combos can make the patron queazy/vomit/pass out (i.e serving a pint shot drink in a large glass)
+
+## Round 3 — agents and process (2026-12-06)
+
+| Question | Bruno's answer |
+|---|---|
+| Agents | bottoms-up-game (dev), bottoms-up-designer, overnight runner (blueprint M1), content/recipe agent |
+| Agent hours | Day 1 slot, night 2 slots (recommended option) |
+| Branches | Commit to main directly |
+| First mode after the first slice | Nights with cash goals (recommended option) |
