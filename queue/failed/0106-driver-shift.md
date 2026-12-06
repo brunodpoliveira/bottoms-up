@@ -41,3 +41,11 @@ Write the structural driver (HARNESS.md section 3) and a `shift` scenario. The d
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
+
+## Runner report (2026-12-06T21:36:49.801Z)
+
+- Result: FAILED
+- Reason: verify on main was DIRTY after the merge. The merge is reverted.
+- Run folder: runs/task-0106-driver-shift/20261206-183052
+- Time: 6.0 min. Tokens: 1.80 M.
+- The branch task/0106-driver-shift stays for review.
