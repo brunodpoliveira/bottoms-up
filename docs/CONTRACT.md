@@ -15,7 +15,7 @@ The lead owns this file. Agents read it before every task and ask for changes in
 | tools | `tools/` | lead only | `verify`, `bu` CLI, gates, run folders, runner (M1), locks |
 | tests | `tests/` | the task that owns the module | `tests/golden/hashes.json` changes only with a reason in the commit message |
 | design docs | `docs/GDD.md`, `docs/RULINGS.md` | bottoms-up-designer | |
-| project docs | `docs/PROJECT.md`, `docs/CONTRACT.md`, `CLAUDE.md`, `.claude/agents/` | lead only | |
+| project docs | `docs/PROJECT.md`, `docs/CONTRACT.md`, `docs/ROADMAP.md`, `CLAUDE.md`, `.claude/agents/` | lead only | |
 
 ## 2. Import directions
 

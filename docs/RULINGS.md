@@ -52,3 +52,13 @@ Customer systems, Bruno's words:
 | Languages | English first, PT-BR later (recommended option) |
 | Nightly limit for the runner | Cap by tokens: 20 M tokens a night (recommended option) |
 | UPS and crashes | Has a UPS, stable |
+
+## Round 5 — roadmap to a prototype and a demo (2026-12-06)
+
+| Question | Bruno's answer |
+|---|---|
+| What is the prototype? | Nights mode only: a run of nights with cash goals and new recipes each night, greybox |
+| Who sees the demo, and where? | A public itch.io page (recommended option) |
+| Where does the demo art come from? | RFab tools (recommended option) |
+| How long is the demo? | One long night |
+| Runner stop at the token cap during a task | Not now |
