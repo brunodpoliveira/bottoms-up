@@ -28,6 +28,7 @@ The runner takes one task from `todo/`, builds it in a git worktree with `claude
 | `tools/runner/run-next.sh status` | The tasks in each folder, and the tokens used in this window |
 | `tools/runner/install-timer.sh` | Installs the systemd user timer: one tick every 5 minutes |
 | `tools/runner/install-timer.sh --remove` | Removes the timer |
+| `tools/runner/drain.sh [hours]` | Runs ticks with the night settings (2 slots, 3 GB RAM) until the queue is empty. Start it two times for two slots. |
 | `touch queue/PAUSE` | Pauses the runner. `rm queue/PAUSE` starts it again. |
 | `tools/runner/selftest.sh fake` | Tests the runner with a fake `claude` on a copy of the repo (about 2 min, no tokens) |
 | `tools/runner/selftest.sh real` | Tests it with the real `claude -p`: 3 dummy tasks and 1 question |
