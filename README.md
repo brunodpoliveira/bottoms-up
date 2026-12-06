@@ -2,7 +2,13 @@
 
 An original bartending game in the browser. Read the order, pick the glass, hold to pour, serve, and keep the bar happy until closing time.
 
-Status: design draft. No code yet. The next step is milestone M0 (the harness).
+Status: milestone M0 (the harness) is done. The core is empty. The next step is M1 (the overnight runner) or M2 (the core of the first slice).
+
+```bash
+pnpm install
+pnpm verify
+pnpm bu run idle --seed 1
+```
 
 | File | Content |
 |---|---|

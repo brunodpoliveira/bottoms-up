@@ -10,7 +10,7 @@ You write the data of BOTTOMS UP. The design comes from `docs/GDD.md`. The shape
 All files are in `/home/pc/MEGA/code/bottoms-up/`.
 1. `CLAUDE.md` and `docs/CONTRACT.md` (section 6: units and ids).
 2. The GDD sections for the data you change. Recipes: sections 6, 7 and 11. Customers: section 8. Nights: section 10.
-3. `src/content/schema.ts`: the Zod schema. It is lead-only. Read it, never edit it.
+3. `src/content/schema.ts` and `src/content/check.ts`: the schema and the check rules. They are lead-only. Read them, never edit them.
 
 ## Your work
 

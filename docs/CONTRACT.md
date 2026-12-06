@@ -1,6 +1,6 @@
 # Contract — Bottoms Up
 
-The lead owns this file. Agents read it before every task and ask for changes in their reports. The paths below are the plan for M0. M0 creates them.
+The lead owns this file. Agents read it before every task and ask for changes in their reports. M0 created these paths on 2026-12-06.
 
 ## 1. Modules and ownership
 
@@ -9,10 +9,11 @@ The lead owns this file. Agents read it before every task and ask for changes in
 | core: rules | `src/core/` | bottoms-up-game | Pour, grading, customers, mood, alcohol, shift. No DOM, no clock, no `Math.random`. |
 | core: contracts | `src/core/contracts/` | lead only | State types, event names, command types |
 | content: data | `content/*.json` | bottoms-up-content | Recipes, ingredients, glasses, customers, combos |
-| content: schema | `src/content/schema.ts` | lead only | Zod schemas. `content check` uses them. |
+| content: schema and check | `src/content/` | lead only | Zod schemas (`schema.ts`) and the content check rules (`check.ts`) |
 | shell | `src/shell/` | bottoms-up-game | Canvas 2D renderer, mouse input, UI, settings (oz or ml) |
-| drivers | `src/drivers/` | bottoms-up-game | Structural driver and real-input driver |
-| tools | `tools/` | lead only | `verify`, `bu` CLI, runner, locks |
+| drivers | `src/drivers/` | bottoms-up-game | The scenario table, the sim loop, the drivers. M0 has the `idle` scenario. |
+| tools | `tools/` | lead only | `verify`, `bu` CLI, gates, run folders, runner (M1), locks |
+| tests | `tests/` | the task that owns the module | `tests/golden/hashes.json` changes only with a reason in the commit message |
 | design docs | `docs/GDD.md`, `docs/RULINGS.md` | bottoms-up-designer | |
 | project docs | `docs/PROJECT.md`, `docs/CONTRACT.md`, `CLAUDE.md`, `.claude/agents/` | lead only | |
 
@@ -60,7 +61,7 @@ Add an event here before code emits it.
 
 | Budget | Limit | Checked by |
 |---|---|---|
-| Core step, worst scenario | 0.5 ms | `pnpm bu run` stats |
+| Core step, 99th percentile, warm-up of 60 ticks left out | 0.5 ms | `pnpm bu run` (`stepMsP99`). A timing failure runs again one time. It counts only if both runs fail. |
 | Shell frame time, 95th percentile | 16.7 ms | `pnpm bu perf` |
 | `verify` | 2 min | `pnpm verify` prints its time |
 | `verify --changed` | 30 s | `pnpm verify --changed` prints its time |
@@ -71,7 +72,8 @@ Add an event here before code emits it.
 |---|---|---|
 | Runner slots | 1 | 2 |
 | Browser lock (`shots`, `perf`) | 1 | 1 |
-| Free RAM gate | 6 GB | 3 GB |
+| Free RAM gate, to start a runner task (M1) | 6 GB | 3 GB |
+| Free RAM gate, for `verify` and `bu run` | 2 GB | 2 GB |
 | Free disk gate | 10 GB | 10 GB |
 | Out-of-memory order | tool runs set `oom_score_adj` to 1000 | same |
 

@@ -1,0 +1,5 @@
+// Scenario drivers. M0 has the idle driver. M2 adds the structural driver, M4 the real-input driver.
+export { idleDriver } from './idle.ts';
+export type { Driver } from './driver.ts';
+export { findScenario, SCENARIOS, type Scenario } from './scenarios.ts';
+export { runScenario, type SimOptions, type SimResult } from './sim.ts';

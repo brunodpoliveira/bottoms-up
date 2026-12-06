@@ -29,7 +29,7 @@ The intake answers. Every later document reads its values from here. The source 
 
 ## Machine
 - CPU / RAM / GPU / disk: 4 cores, 15 GB RAM, GeForce GTX 1050, 33 GB free of 457 GB (93% used) (detected 2026-12-06).
-- Node 22.22.1 is installed. pnpm is not installed. M0 enables it with corepack.
+- Node 22.22.1 is installed. pnpm 10.34.9 is in `~/.local/bin` (installed with npm on 2026-12-06, because corepack 0.24 cannot load pnpm 12).
 - RAM kept free for Bruno: 6 GB (decided by agent: Bruno runs Unity, Blender and RFab jobs on the same PC).
 - Agent hours: day 1 runner slot, night 2 runner slots. Night is 23:00-07:00 (hours decided by agent).
 - Crash history / UPS: the PC has a UPS and is stable (Bruno, round 4). The runner uses the standard resume after a reboot.
@@ -58,7 +58,7 @@ The intake answers. Every later document reads its values from here. The source 
 ## Milestones
 | Id | Milestone | Status |
 |---|---|---|
-| M0 | Harness: pnpm, typecheck, lint with import rules, Vitest, `verify`, `bu run`, `bu triage`, run folders, seeded RNG, empty core | not started |
+| M0 | Harness: pnpm, typecheck, lint with import rules, Vitest, `verify`, `bu run`, `bu triage`, run folders, seeded RNG, empty core | done 2026-12-06 |
 | M1 | Overnight runner and queue | not started |
 | M2 | Core of the first slice: pour, glasses, recipes, grading, customers, mood, tips, shift | not started |
 | M3 | Shell of the first slice: greybox bar on Canvas, mouse input, `bu shots`, `bu perf` | not started |

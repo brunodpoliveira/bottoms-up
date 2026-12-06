@@ -13,11 +13,12 @@ Bottoms Up is inspired by a bartending demo that Bruno played as a child. Use th
 
 ## Commands
 
-M0 creates these commands. Until M0 is done, they do not exist.
-
 - `pnpm verify` before every commit. Never commit with a DIRTY verify.
 - `pnpm verify --changed` while you work.
-- `pnpm bu run <scenario> --seed N` for a headless scenario run.
+- `pnpm bu run <scenario> --seed N` for a headless scenario run. `--seeds 1..50` for a seed sweep.
+- `pnpm bu triage [run folder]` prints CLEAN or DIRTY with the reasons. `pnpm bu replay <run folder>` checks the final hash again.
+- `pnpm bu content-check` after a change in `content/`.
+- `pnpm bu hashes --write` only when a change alters the golden hashes on purpose (rule 6 below).
 - `pnpm bu shots` and `pnpm bu perf` only when your task changes the shell. They take the browser lock. Wait for it.
 
 ## Architecture rules
@@ -33,7 +34,7 @@ M0 creates these commands. Until M0 is done, they do not exist.
 ## Ownership
 
 - Change only the paths in your task's `owns` list.
-- Lead-only paths: `src/core/contracts/`, `src/content/schema.ts`, `tools/`, `docs/PROJECT.md`, `docs/CONTRACT.md`, `CLAUDE.md`, `.claude/agents/`. Write a request in your report for a change there.
+- Lead-only paths: `src/core/contracts/`, `src/content/`, `tools/`, `eslint.config.js`, `docs/PROJECT.md`, `docs/CONTRACT.md`, `CLAUDE.md`, `.claude/agents/`. Write a request in your report for a change there.
 
 ## Git
 
