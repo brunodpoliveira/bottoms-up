@@ -1,5 +1,8 @@
 {
   "en": {
-    "shell.loading": "Opening the bar..."
+    "shell.loading": "Opening the bar...",
+    "menu.on-the-house": "On the house",
+    "money": "${amount}",
+    "money.negative": "-${amount}"
   }
 }
