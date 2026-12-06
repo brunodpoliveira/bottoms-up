@@ -43,3 +43,12 @@ Implement the glass on the mat (GDD sections 5 and 6): `stationCommand`, `statio
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
+
+## Runner report (2026-12-06T20:53:23.503Z)
+
+- Result: FAILED (question)
+- Reason: the builder stopped with a question
+- Open question for Bruno: Rule 7 rounds down the cost of each spill event. A gradual 100-tenth tequila spill then costs 10 cents, not the 25 cents in the acceptance. Drip spills are always free. Must the cost round down on the total spill of a pour or drip instead (needs a new state field), or is the per-event rule correct and the 25 cents wrong?
+- Run folder: runs/task-0101-core-station/20261206-175003
+- Time: 3.3 min. Tokens: 0.65 M.
+- The branch task/0101-core-station stays for review.
