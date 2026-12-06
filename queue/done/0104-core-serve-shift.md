@@ -43,3 +43,10 @@ Implement `serve` in `src/core/serve.ts` and `shiftTick` and `barMinute` in `src
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
+
+## Runner report (2026-12-06T21:30:50.759Z)
+
+- Result: DONE
+- Reason: merged, verify on main CLEAN (CLEAN runs/20261206-183034-verify-156002 (16.6 s))
+- Run folder: runs/task-0104-core-serve-shift/20261206-182631
+- Time: 4.3 min. Tokens: 1.35 M.
