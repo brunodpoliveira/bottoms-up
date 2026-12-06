@@ -28,7 +28,10 @@ export function standardShots(): Shot[] {
     { name: 'start', query: 'seed=1&pause=1' },
     { name: 'book', query: 'seed=1&pause=1&book=1' },
     { name: 'early', query: 'seed=1&bot=1&skip=1200&pause=1' },
+    // 0203 lead request: ticks just after a serve, so the shots show the popups.
+    { name: 'early-serve', query: 'seed=1&bot=1&skip=1350&pause=1' },
     { name: 'busy', query: 'seed=1&bot=1&skip=6000&pause=1' },
+    { name: 'busy-serve', query: 'seed=1&bot=1&skip=6070&pause=1' },
     { name: 'busy-oz', query: 'seed=1&bot=1&skip=6000&pause=1&units=oz' },
     { name: 'last-call', query: `seed=1&bot=1&skip=${lastCallTick + 120}&pause=1` },
     { name: 'summary', query: `seed=1&bot=1&skip=${lengthTicks + 60}&pause=1` },
@@ -39,8 +42,8 @@ function chromePath(): string {
   return process.env.BU_CHROME ?? '/usr/bin/google-chrome';
 }
 
-async function withShell<T>(what: string, fn: (open: (query: string) => Promise<{ page: Page; problems: string[] }>) => Promise<T>): Promise<T> {
-  applyGates(what);
+/** Call `applyGates` before this, and before the run folder is made: a refused run leaves no empty folder. */
+async function withShell<T>(fn: (open: (query: string) => Promise<{ page: Page; problems: string[] }>) => Promise<T>): Promise<T> {
   return withMachineLock('browser', async () => {
     const server = await createServer({ server: { port: 0, host: '127.0.0.1', strictPort: false, hmr: false }, logLevel: 'error', clearScreen: false });
     let browser: Browser | undefined;
@@ -89,9 +92,10 @@ export async function cmdShots(args: string[]): Promise<number> {
     if (!name || !query || !/^[a-z0-9-]+$/.test(name)) throw new Error("--shot wants a kebab-case name and a query, for example --shot pour 'seed=2&bot=1&skip=900&pause=1'");
     shots.push({ name, query: query.replace(/^\?/, '') });
   }
+  applyGates('bu shots');
   const dir = makeRunFolder('shots');
   const t0 = Date.now();
-  const results = await withShell('bu shots', async (open) => {
+  const results = await withShell(async (open) => {
     const out: { name: string; query: string; file: string; tick: number | null; phase: string | null; problems: string[] }[] = [];
     for (const shot of shots) {
       const { page, problems } = await open(shot.query);
@@ -123,8 +127,9 @@ export async function cmdPerf(args: string[]): Promise<number> {
   const seconds = i >= 0 ? Number(args[i + 1]) : 20;
   if (!Number.isInteger(seconds) || seconds < 5 || seconds > 120) throw new Error('--seconds wants an integer from 5 to 120');
   const query = 'seed=1&bot=1&skip=3000';
+  applyGates('bu perf');
   const dir = makeRunFolder('perf');
-  const result = await withShell('bu perf', async (open) => {
+  const result = await withShell(async (open) => {
     const { page, problems } = await open(query);
     const start = await readHook(page);
     await page.waitForTimeout(seconds * 1000);

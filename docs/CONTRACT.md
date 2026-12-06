@@ -135,6 +135,6 @@ The lead wrote this section on 2026-12-06.
 
 ### Tools
 
-- `pnpm bu shots` takes the standard shots (`start`, `book`, `early`, `busy`, `busy-oz`, `last-call`, `summary`) into `runs/<stamp>-shots-<pid>/`. `--shot name 'query'` adds a shot. A shot fails on a page error, a console error, a shell error, or a wrong tick.
+- `pnpm bu shots` takes the standard shots (`start`, `book`, `early`, `early-serve`, `busy`, `busy-serve`, `busy-oz`, `last-call`, `summary`) into `runs/<stamp>-shots-<pid>/`. `--shot name 'query'` adds a shot. A shot fails on a page error, a console error, a shell error, or a wrong tick.
 - `pnpm bu perf` lets the bot play for 20 s in real time (`seed=1&bot=1&skip=3000`). The frame time p95 must be at most 16.7 ms. It is not judged while the 1-minute load is above the core count.
 - Both take the machine-wide browser lock (`~/.cache/bottoms-up/locks/browser.lockdir`) and wait up to 10 minutes for it.
