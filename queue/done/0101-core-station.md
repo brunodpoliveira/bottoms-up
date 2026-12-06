@@ -44,3 +44,10 @@ Implement the glass on the mat (GDD sections 5 and 6): `stationCommand`, `statio
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
+
+## Runner report (2026-12-06T21:23:41.005Z)
+
+- Result: DONE
+- Reason: merged, verify on main CLEAN (CLEAN runs/20261206-182325-verify-150383 (15.1 s))
+- Run folder: runs/task-0101-core-station/20261206-181854
+- Time: 4.8 min. Tokens: 1.04 M.
