@@ -41,7 +41,7 @@ describe('recipeLines', () => {
 
   it('gives glass, ice, each ingredient, method and garnish in that order', () => {
     const lines = recipeLines(byId('cuba-libre'), content, 'ml', t);
-    expect(lines).toEqual(['Glass: Highball', 'Ice: 2 scoops', '44 ml Rum', '118 ml Cola', 'Method: Build', 'Garnish: Lime Wedge']);
+    expect(lines).toEqual(['Glass: Tall Collins', 'Ice: 2 scoops', '44 ml Rum', '118 ml Cola', 'Method: Build', 'Garnish: Lime Wedge']);
     expect(recipeLines(byId('tequila-shot'), content, 'ml', t)).toEqual(['Glass: Shot', 'No ice', '44 ml Tequila', 'Method: Build', 'No garnish']);
   });
 

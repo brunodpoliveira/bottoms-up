@@ -74,7 +74,7 @@ First slice glasses (capacity in ml):
 |---|---|---|
 | Shot | 60 | Shots |
 | Rocks | 300 | Spirits on ice, short drinks |
-| Highball | 350 | Long drinks with a mixer |
+| Tall Collins (id `highball`) | 350 | Long drinks with a mixer. Bruno named it on 2026-12-07. |
 | Pint | 570 | Beer |
 | Martini | 200 | Stirred and shaken cocktails (after the first slice) |
 
@@ -217,9 +217,9 @@ One 5-minute shift with 5 recipes:
 
 | Recipe | Glass | Ice | Ingredients | Method | Garnish |
 |---|---|---|---|---|---|
-| Screwdriver | Highball | yes | 1.5 oz vodka, 3.5 oz orange juice | stir | none |
-| Cuba Libre | Highball | yes | 1.5 oz rum, 4 oz cola | build | lime wedge |
-| Gin and Tonic | Highball | yes | 1.5 oz gin, 4 oz tonic | build | lime wedge |
+| Screwdriver | Tall Collins | yes | 1.5 oz vodka, 3.5 oz orange juice | stir | none |
+| Cuba Libre | Tall Collins | yes | 1.5 oz rum, 4 oz cola | build | lime wedge |
+| Gin and Tonic | Tall Collins | yes | 1.5 oz gin, 4 oz tonic | build | lime wedge |
 | Tequila Shot | Shot | no | 1.5 oz tequila | build | none |
 | Draft Beer | Pint | no | 16 oz beer | build | none |
 
