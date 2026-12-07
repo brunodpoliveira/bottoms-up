@@ -107,11 +107,11 @@ Each served drink gets an accuracy score from 0% to 100%.
 
 ### 8.1 Mood
 
-Each customer has a mood meter from 0 (furious) to 100 (delighted). A customer starts between 50 and 70.
+Each customer has a mood meter from 0 (furious) to 100 (delighted). A customer starts between 60 and 80.
 
 | Event | Mood change |
 |---|---|
-| Waiting for an order to be taken or served | -2 per second after a grace time of 8 s (patience trait changes the rate) |
+| Waiting for an order to be taken or served | -1 per second after a grace time of 15 s (patience trait changes the rate). Bruno's first playtest (2026-12-06): -2 per second after 8 s was much too fast. |
 | Perfect drink | +25 |
 | Good drink | +15 |
 | OK drink | +5 |
@@ -235,6 +235,7 @@ Not in the first slice: ID checks, cut off, pass out, regulars, conversation, mo
 - **No real brands** (Bruno, round 4). Bottles use generic or invented labels. Invented labels can carry jokes.
 - **Language:** English first (Bruno, round 4). All player text lives in content files from the start, so a PT-BR file can come later with no code change.
 - **Setting and decade:** chosen after the first slice, together with the art (Bruno, round 4). The greybox stays neutral until then.
+- **UI design key: skeuomorphism** (Bruno, round 7). Each action copies the real gesture. The player picks up a bottle and pours it into the glass. To shake, the player puts the drink in a shaker and shakes it with the mouse. For a blended drink, the player puts the ingredients in the blender, then switches it on. The designer agent writes the controls for this before the art milestone. The greybox keeps the simple clicks until then.
 - **Greybox first.** The first slice uses plain shapes, flat colors and text labels. Bruno picks the art direction after the first slice plays well.
 - The screen layout keeps the four key reads in fixed places: the customers and their moods (top), the glass and the contents panel (center), the bottles and tools (bottom), the clock and cash (corner).
 - Sound comes after the first slice: pour sounds that change with the fill level, ice, the shaker, crowd noise, and short reaction sounds.

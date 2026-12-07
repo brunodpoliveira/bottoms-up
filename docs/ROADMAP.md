@@ -41,6 +41,7 @@ Draft 0.2, 2026-12-06. Bruno's answers of round 5 (`docs/RULINGS.md`) set the te
 |---|---|---|---|
 | M7 | The demo night | One night of about 10 minutes. It starts with a guided first customer, then the pace and the recipes grow. It ends on an end-of-demo screen with the score. | 2 to 3 tasks |
 | M8 | Bar trouble | Proposed for the demo night: ID checks, cut off and refuse, pass out, dangerous combos, slurred orders. Bruno picks which ones (question 1 below). | 0 to 5 tasks |
+| M8b | Skeuomorphic controls | The design key (Bruno, round 7): pick up a bottle and pour into the glass, put the drink in a shaker and shake it with the mouse, fill the blender and switch it on. The core needs a shaker and a blender as containers, and a transfer between containers. The designer agent writes the GDD section first. | 4 to 6 tasks |
 | M9 | Look | RFab pictures for the bar, the customers, the bottles, the glasses and the UI. The layout stays in the same zones (GDD section 12). The `rfab` skill makes the pictures. | 3 to 5 tasks, plus RFab jobs |
 | M10 | Sound | Pour sounds that change with the fill level, ice, shaker, crowd and short reactions. A volume setting. | 2 tasks, plus the sound files |
 | M11 | Front end | Title screen, settings (units, volume), the end-of-demo screen, Chrome and Firefox. | 2 to 3 tasks |

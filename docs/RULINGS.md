@@ -68,3 +68,14 @@ Customer systems, Bruno's words:
 | Question | Bruno's answer |
 |---|---|
 | Token cap of the runner | "remove the token cap for good, it's useless" |
+
+## Round 7 — first playtest and the UI design key (2026-12-06)
+
+| Topic | Bruno's words |
+|---|---|
+| Mood | "the patron's mood falls in seconds, which is insane behavior" |
+| Recipe book | "it's also impossible to see how many mls i've poured with the recipe menu on, which means i need to keep opening it then closing it (which makes the patron mood decrease thing even worse)" |
+| UI design key (later, not now) | "the design key for the ui/ux is skeumorphism; to shake you actually put the drink in a shaker. you pick up the bottle and pour it into the cup, put the ingredients into a blender and then activate the blender, and so on etc" |
+| Shaker | "put the drink in a shaker and actually shake it with the mouse" |
+
+Lead actions on 2026-12-06: the mood now starts at 60 to 80 and falls 1 point each second after 15 s (was 50 to 70, 2 points after 8 s). The book moved to the empty area left of the mat, so it covers no bottle and no panel.
