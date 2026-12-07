@@ -16,6 +16,7 @@ export const EVENT_NAMES = [
   'garnish_added',
   'drink_served',
   'drink_graded',
+  'drink_refused',
   'mood_changed',
   'payment',
   'drunk_level_changed',

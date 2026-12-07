@@ -1,4 +1,4 @@
-// Lead-only. The state, command and config types of the core (M2 contract, 2026-12-06).
+// Lead-only. The state, command and config types of the core (M2 contract, 2026-12-06; refusals 2026-12-07).
 // Design source: docs/GDD.md sections 5 to 9 and 11. Tuning numbers live in content/rules.json.
 
 import type { ContentBundle } from '../../content/schema.ts';
@@ -99,6 +99,8 @@ export interface ShiftStats {
   walkouts: number;
   /** Vomit incidents. */
   incidents: number;
+  /** Drinks that a customer refused (Bruno, round 8). */
+  refused: number;
 }
 
 /**

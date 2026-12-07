@@ -79,3 +79,21 @@ Customer systems, Bruno's words:
 | Shaker | "put the drink in a shaker and actually shake it with the mouse" |
 
 Lead actions on 2026-12-06: the mood now starts at 60 to 80 and falls 1 point each second after 15 s (was 50 to 70, 2 points after 8 s). The book moved to the empty area left of the mat, so it covers no bottle and no panel.
+
+## Round 8 — refused drinks (2026-12-07)
+
+Bruno's words: "it's kinda weird that the client keeps drinking the wrong order; make sure they don't, and that they stop drinking if they vomit/pass out/don't like the drink".
+
+| Question | Bruno's answer |
+|---|---|
+| What happens to the order after a refused drink? | The order stays open (recommended option) |
+| Which grades does the customer refuse? | Wrong and Bad (recommended option) |
+| Who pays the ingredients of a refused drink? | "the bar can pay or be free depending on difficulty module activated/deactivated; standard is free" |
+| Does a queasy customer order again? | No, no more orders (recommended option) |
+
+Lead actions on 2026-12-07:
+
+- A refused drink pays nothing and adds no alcohol. The grade still changes the mood. A free drink is not spent.
+- The new rule `rules.refusal` has the grades and the waste flag. The flag is false. A difficulty module can set it later.
+- A queasy customer leaves at the next decision.
+- A customer who vomits already left before this change. Pass out is not in the game yet (M8).

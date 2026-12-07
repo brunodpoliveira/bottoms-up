@@ -37,6 +37,7 @@
     "tipsyBonusPct": 10,
     "drunkBonusPct": 20
   },
+  "refusal": { "grades": ["wrong", "bad"], "wasteCost": false },
   "reorder": { "drinkTicksMin": 1200, "drinkTicksMax": 2400, "chancePermille": 500, "minMood": 50 },
   "alcohol": {
     "tipsyTenthsMl": 150,

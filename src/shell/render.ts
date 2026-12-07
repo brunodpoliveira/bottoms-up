@@ -511,6 +511,7 @@ function popupColor(p: Popup): string {
   switch (p.kind) {
     case 'grade': return GRADE_COLORS[p.vars.grade as Grade] ?? COLORS.text;
     case 'payment': return COLORS.accent;
+    case 'refused': return COLORS.spill;
     case 'mood': return Number(p.vars.delta) > 0 ? COLORS.moodHigh : COLORS.moodLow;
     case 'spill': return COLORS.spill;
     case 'vomit': return '#c8d65a';
@@ -672,6 +673,7 @@ export function drawSummary(g: G, r: Renderer, v: View): void {
   y = 470;
   row(lx, y, t('summary.walkouts'), String(s.walkouts), s.walkouts > 0 ? COLORS.spill : COLORS.text);
   row(lx, (y += 34), t('summary.incidents'), String(s.incidents), s.incidents > 0 ? COLORS.spill : COLORS.text);
+  row(lx, (y += 34), t('summary.refused'), String(s.refused), s.refused > 0 ? COLORS.spill : COLORS.text);
   y = 470;
   row(rx, y, t('summary.spill'), money(s.spillCents));
   row(rx, (y += 34), t('summary.waste'), money(s.wasteCents));

@@ -27,6 +27,7 @@ export function shiftTick(state: GameState, ctx: StepContext, events: GameEvent[
       served: s.served,
       grades: { ...s.grades },
       walkouts: s.walkouts,
+      refused: s.refused,
       incidents: s.incidents,
       spillCents: s.spillCents,
       wasteCents: s.wasteCents,

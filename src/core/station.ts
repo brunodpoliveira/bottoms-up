@@ -3,7 +3,7 @@
 
 import type { Ingredient } from '../content/schema.ts';
 import type { GameEvent } from './contracts/events.ts';
-import type { GameState, Station, StationCommand, StepContext } from './contracts/types.ts';
+import type { GameState, GlassContent, Station, StationCommand, StepContext } from './contracts/types.ts';
 import { emit, reject } from './emit.ts';
 
 /** One litre in tenths of a millilitre. */
@@ -140,10 +140,7 @@ export function stationCommand(state: GameState, cmd: StationCommand, ctx: StepC
     }
     case 'dump': {
       if (st.glassId === null) return reject(state, events, cmd.kind, 'no_glass');
-      // The cost of the whole glass rounds down one time, as the spill cost of one pour does.
-      let costTimesLitre = 0;
-      for (const c of st.contents) costTimesLitre += c.tenthsMl * (findIngredient(ctx, c.ingredientId)?.priceCentsPerLitre ?? 0);
-      const cost = Math.floor(costTimesLitre / TENTHS_PER_LITRE);
+      const cost = contentsCostCents(st.contents, ctx);
       state.stats.wasteCents += cost;
       state.cashCents -= cost;
       emit(state, events, 'glass_dumped', { contents: st.contents.map((c) => ({ ...c })) });
@@ -151,6 +148,13 @@ export function stationCommand(state: GameState, cmd: StationCommand, ctx: StepC
       return;
     }
   }
+}
+
+/** The ingredient cost of glass contents. The cost of the whole glass rounds down one time, as the spill cost of one pour does. */
+export function contentsCostCents(contents: readonly GlassContent[], ctx: StepContext): number {
+  let costTimesLitre = 0;
+  for (const c of contents) costTimesLitre += c.tenthsMl * (findIngredient(ctx, c.ingredientId)?.priceCentsPerLitre ?? 0);
+  return Math.floor(costTimesLitre / TENTHS_PER_LITRE);
 }
 
 /** Advances the pour and the drip by one tick. Liquid above the free space of the glass spills. */

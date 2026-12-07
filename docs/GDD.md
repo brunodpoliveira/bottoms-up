@@ -27,7 +27,7 @@ Bottoms Up is an original game. It uses the same kind of mechanics as the barten
 5. The player holds the mouse on each bottle to pour. A contents panel shows each ingredient and its amount, live.
 6. The player does the method step: stir, shake, blend or nothing.
 7. The player adds the garnish, if any.
-8. The player serves the drink. The game grades it. The customer's mood changes and the customer pays and tips.
+8. The player serves the drink. The game grades it. The customer's mood changes. The customer refuses a bad or wrong drink and keeps the order open. Else the customer pays, tips and drinks.
 9. The customer orders again, waits, or leaves.
 
 The shift ends when the clock reaches closing time. The summary shows cash, tips, grades and incidents.
@@ -103,6 +103,15 @@ Each served drink gets an accuracy score from 0% to 100%.
 | Bad | under 70% |
 | Wrong order | 0% |
 
+**Refusal (Bruno, round 8):** the customer refuses a Bad or Wrong drink.
+
+- The customer does not pay, does not tip and does not drink it. The drink adds no alcohol.
+- The order stays open. The player can make the drink again. The waiting mood loss continues.
+- The grade still changes the mood (section 8.1).
+- A free drink is not spent on a refused drink.
+- The bar pays the ingredients of a refused drink as waste only when a difficulty module turns on that rule. The standard rule is free (`rules.refusal.wasteCost` is false).
+- `content/rules.json` lists the refused grades in `refusal.grades`.
+
 ## 8. Customers
 
 ### 8.1 Mood
@@ -115,8 +124,8 @@ Each customer has a mood meter from 0 (furious) to 100 (delighted). A customer s
 | Perfect drink | +25 |
 | Good drink | +15 |
 | OK drink | +5 |
-| Bad drink | -15 |
-| Wrong order | -35 |
+| Bad drink (refused) | -15 |
+| Wrong order (refused) | -35 |
 | Free drink ("On the house") | +20, then the grade change. Costs the drink price. One time for each customer each night. |
 | Cut off while the customer is not drunk | -30 |
 
@@ -126,7 +135,7 @@ The free drink comes from Bruno's ruling: a comp is a chance to win back an angr
 
 ### 8.2 Payment and tips
 
-The customer pays the menu price of the drink. The tip is:
+The customer pays the menu price of an accepted drink. A refused drink pays nothing (section 7). The tip is:
 
 `tip = price x tip_rate(grade) x mood_factor x speed_factor`
 
@@ -135,7 +144,7 @@ The customer pays the menu price of the drink. The tip is:
 | Perfect | 25% |
 | Good | 15% |
 | OK | 5% |
-| Bad, Wrong order | 0% |
+| Bad, Wrong order | refused: no price, no tip |
 
 - mood_factor: 0.5 at mood 0, 1.0 at mood 50, 1.5 at mood 100 (linear).
 - speed_factor: 1.2 when served within 10 s of the order, 1.0 up to 25 s, 0.8 after that.
@@ -150,9 +159,9 @@ Each ingredient has an alcohol by volume value (ABV). A served drink adds alcoho
 | Sober | Normal |
 | Tipsy | Patience up, tips up by 10% |
 | Drunk | Orders become slurred (harder to read). Tips up by 20%. Small chance of a scene. |
-| Queasy | Mood falls 1 per second. Warning sign over the head. |
+| Queasy | Mood falls 1 per second. Warning sign over the head. Orders no more drinks: leaves after the current drink (Bruno, round 8). |
 | Vomit | The customer vomits on the bar. The player must clean it (3 s, the bar spot is blocked). Cleaning cost. |
-| Pass out | The customer falls asleep on the bar and leaves the queue. A penalty fee. The spot is blocked until a bouncer removes them. |
+| Pass out | The customer falls asleep on the bar, drinks no more and leaves the queue. A penalty fee. The spot is blocked until a bouncer removes them. |
 
 Dangerous combos are part of this system. Bruno's example: a shot recipe poured into a pint glass gives about 10 times the alcohol. That jumps the customer from sober to queasy, vomit or pass out. Other combos (for example, mixing certain ingredients) can make a customer queasy even when the alcohol is low. Content files list these combos.
 

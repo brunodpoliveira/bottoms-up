@@ -12,7 +12,7 @@ export const BANNER_TICKS = 180;
 /** The number of comic lines for a vomit incident (`feedback.vomit.0` and up). */
 export const VOMIT_LINES = 3;
 
-export type PopupKind = 'grade' | 'payment' | 'mood' | 'spill' | 'vomit' | 'walkout' | 'last_call' | 'rejected';
+export type PopupKind = 'grade' | 'payment' | 'refused' | 'mood' | 'spill' | 'vomit' | 'walkout' | 'last_call' | 'rejected';
 
 /**
  * Where the renderer draws a popup.
@@ -48,6 +48,8 @@ export function popupOf(e: GameEvent): Popup | null {
       return make('grade', 'grade', { grade: String(d.grade), score: num(d.scorePct) });
     case 'payment':
       return make('payment', 'payment', { price: num(d.price), tip: num(d.tip) });
+    case 'drink_refused':
+      return make('refused', 'payment', { waste: num(d.wasteCents) });
     case 'mood_changed': {
       const delta = num(d.to) - num(d.from);
       return delta === 0 ? null : make('mood', 'mood', { delta });
@@ -99,6 +101,8 @@ export function popupText(p: Popup, t: Text): string {
       if (num(v.price) === 0) return tip > 0 ? t('feedback.comp-tip', { tip: money(tip) }) : t('feedback.comp');
       return tip > 0 ? t('feedback.paid-tip', { price: money(v.price), tip: money(tip) }) : t('feedback.paid', { price: money(v.price) });
     }
+    case 'refused':
+      return num(v.waste) > 0 ? t('feedback.refused-waste', { waste: money(v.waste) }) : t('feedback.refused');
     case 'mood':
       return num(v.delta) > 0 ? t('feedback.mood-up', { delta: num(v.delta) }) : t('feedback.mood-down', { delta: num(v.delta) });
     case 'spill':

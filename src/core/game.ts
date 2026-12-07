@@ -39,6 +39,7 @@ export function createGame(config: GameConfig, ctx: StepContext): GameState {
       comps: 0,
       walkouts: 0,
       incidents: 0,
+      refused: 0,
     },
   };
 }

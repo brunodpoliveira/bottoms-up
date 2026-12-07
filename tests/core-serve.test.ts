@@ -211,9 +211,9 @@ describe('grade mood and walkout (rule 4)', () => {
     const c = seat(state, { mood: 20 });
     const events = serveAfter(state, c, 300);
 
-    expect(names(events)).toEqual(['drink_served', 'drink_graded', 'mood_changed', 'customer_left']);
+    expect(names(events)).toEqual(['drink_served', 'drink_graded', 'drink_refused', 'mood_changed', 'customer_left']);
     expect(events[1]!.detail).toMatchObject({ grade: 'wrong', scorePct: 0 });
-    expect(events[3]!.detail).toEqual({ customerId: c.id, reason: 'angry' });
+    expect(events[4]!.detail).toEqual({ customerId: c.id, reason: 'angry' });
     expect(state.customers).not.toContain(c);
     expect(state.spots[0]!.customerId).toBeNull();
     expect(state.stats.served).toBe(1);
@@ -224,26 +224,91 @@ describe('grade mood and walkout (rule 4)', () => {
     expect(c.drinksServed).toBe(0);
   });
 
-  it('a free drink can save a customer from a walkout', () => {
+  it('an ok drink is accepted: the customer pays and drinks it', () => {
     const state = game();
-    state.station = wrongScrewdriver();
-    const c = seat(state, { mood: 20 });
-    const events = serveAfter(state, c, 300, true);
-    // 20 + 20 - 35 = 5: the customer stays. The wrong grade tips 0.
-    expect(c.mood).toBe(5);
-    expect(payment(events)).toEqual({ customerId: c.id, price: 0, tip: 0 });
-    expect(state.customers).toContain(c);
-  });
-
-  it('a bad drink pays the price and no tip', () => {
-    const state = game();
-    // Half the vodka (amount 85%), no ice (-10%), no stir (-15%): 60%, a bad grade.
-    state.station = { ...perfectScrewdriver(), iceScoops: 0, methods: [], contents: [{ ingredientId: 'vodka', tenthsMl: 222 }, { ingredientId: 'orange-juice', tenthsMl: 1035 }] };
+    // No ice (-10%) and no stir (-15%): 75%, an ok grade.
+    state.station = { ...perfectScrewdriver(), iceScoops: 0, methods: [] };
     const c = seat(state);
     const events = serveAfter(state, c, 300);
-    expect(events[1]!.detail).toMatchObject({ grade: 'bad' });
+    expect(events[1]!.detail).toMatchObject({ grade: 'ok' });
+    expect(names(events)).not.toContain('drink_refused');
+    expect(payment(events)).toMatchObject({ customerId: c.id, price: 800 });
+    expect(c.alcoholTenthsMl).toBeGreaterThan(0);
+    expect(c.order).toBeNull();
+    expect(state.stats.refused).toBe(0);
+  });
+});
+
+describe('refusal (Bruno, round 8)', () => {
+  /** Half the vodka (amount 85%), no ice (-10%), no stir (-15%): 60%, a bad grade. */
+  const badScrewdriver = (): Station => ({
+    ...perfectScrewdriver(),
+    iceScoops: 0,
+    methods: [],
+    contents: [{ ingredientId: 'vodka', tenthsMl: 222 }, { ingredientId: 'orange-juice', tenthsMl: 1035 }],
+  });
+
+  for (const [grade, station] of [['wrong', wrongScrewdriver], ['bad', badScrewdriver]] as const) {
+    it(`a ${grade} drink is refused: no payment, no alcohol, the order stays open`, () => {
+      const state = game();
+      state.station = station();
+      const c = seat(state);
+      const events = serveAfter(state, c, 300);
+
+      expect(names(events)).toEqual(['drink_served', 'drink_graded', 'drink_refused', 'mood_changed']);
+      expect(events[2]!.detail).toEqual({ customerId: c.id, recipeId: 'screwdriver', grade, wasteCents: 0 });
+      expect(c.mood).toBe(60 + rules.mood.deltaByGrade[grade]);
+      expect(c.order).toEqual({ recipeId: 'screwdriver', placedTick: ORDER_TICK });
+      expect(c.nextDecisionTick).toBeNull();
+      expect(c.alcoholTenthsMl).toBe(0);
+      expect(c.drinksServed).toBe(0);
+      expect(state.cashCents).toBe(0);
+      expect(state.stats.revenueCents).toBe(0);
+      expect(state.stats.wasteCents).toBe(0);
+      expect(state.stats.refused).toBe(1);
+      expect(state.stats.grades[grade]).toBe(1);
+      expect(state.station.glassId).toBeNull();
+    });
+  }
+
+  it('a refused drink does not spend the free drink', () => {
+    const state = game();
+    state.station = badScrewdriver();
+    const c = seat(state);
+    const events = serveAfter(state, c, 300, true);
+    expect(names(events)).toContain('drink_refused');
+    expect(c.compUsed).toBe(false);
+    expect(state.stats.comps).toBe(0);
     expect(c.mood).toBe(60 + rules.mood.deltaByGrade.bad);
-    expect(payment(events)).toEqual({ customerId: c.id, price: 800, tip: 0 });
+  });
+
+  it('the customer accepts the next correct drink for the same order', () => {
+    const state = game();
+    state.station = wrongScrewdriver();
+    const c = seat(state);
+    serveAfter(state, c, 300);
+    state.station = perfectScrewdriver();
+    const events = serveAfter(state, c, 600);
+    expect(names(events)).not.toContain('drink_refused');
+    expect(payment(events)).toMatchObject({ price: 800 });
+    expect(c.order).toBeNull();
+    expect(c.drinksServed).toBe(1);
+  });
+
+  it('with the waste cost on, the bar pays the ingredients of a refused drink', () => {
+    const wasteCtx: StepContext = { content: testBundle({ rules: { ...rules, refusal: { ...rules.refusal, wasteCost: true } } }) };
+    const state = createGame({ seed: 1 }, wasteCtx);
+    state.tick = ORDER_TICK;
+    state.nextArrivalTick = 1_000_000;
+    state.station = wrongScrewdriver();
+    const c = seat(state);
+    state.tick = ORDER_TICK + 300;
+    const events: GameEvent[] = [];
+    serve(state, c.id, false, wasteCtx, events);
+    // 103.5 ml of orange juice at 300 cents a litre: 31.05, rounded down to 31.
+    expect(events[2]!.detail).toMatchObject({ wasteCents: 31 });
+    expect(state.stats.wasteCents).toBe(31);
+    expect(state.cashCents).toBe(-31);
   });
 });
 

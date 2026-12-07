@@ -96,6 +96,12 @@ export const RulesSchema = z.strictObject({
     tipsyBonusPct: nonNeg,
     drunkBonusPct: nonNeg,
   }),
+  /** Bruno, round 8: a customer refuses a drink of these grades. No payment, no alcohol, the order stays open. */
+  refusal: z.strictObject({
+    grades: z.array(z.enum(['perfect', 'good', 'ok', 'bad', 'wrong'])),
+    /** True: the bar pays the ingredients of a refused drink as waste. A difficulty module sets it. Default false. */
+    wasteCost: z.boolean(),
+  }),
   reorder: z.strictObject({
     drinkTicksMin: posInt,
     drinkTicksMax: posInt,

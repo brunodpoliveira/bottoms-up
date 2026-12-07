@@ -34,6 +34,7 @@ export interface Quality {
   ok: number;
   bad: number;
   wrong: number;
+  refused: number;
   walkouts: number;
   incidents: number;
   comps: number;
@@ -47,13 +48,13 @@ export function qualityOf(result: SimResult): Quality {
   const st = result.finalState.stats;
   const count = (name: string): number => result.events.filter((e) => e.name === name).length;
   return {
-    served: st.served, ...st.grades, walkouts: st.walkouts, incidents: st.incidents, comps: st.comps,
+    served: st.served, ...st.grades, refused: st.refused, walkouts: st.walkouts, incidents: st.incidents, comps: st.comps,
     cashCents: result.finalState.cashCents, tipsCents: st.tipsCents,
     rejects: count('command_rejected'), assists: count('driver_assist'),
   };
 }
 
-const QUALITY_KEYS = ['served', 'perfect', 'good', 'ok', 'bad', 'wrong', 'walkouts', 'incidents', 'comps', 'cashCents', 'tipsCents', 'rejects', 'assists'] as const;
+const QUALITY_KEYS = ['served', 'perfect', 'good', 'ok', 'bad', 'wrong', 'refused', 'walkouts', 'incidents', 'comps', 'cashCents', 'tipsCents', 'rejects', 'assists'] as const;
 
 /** Min, mean and max of each quality number over the seeds of a sweep. */
 export function qualitySpread(list: readonly Quality[]): Record<string, { min: number; mean: number; max: number }> {

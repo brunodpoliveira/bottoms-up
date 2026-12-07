@@ -29,6 +29,13 @@ describe('popupsFrom, one test for each event', () => {
     expect(popupText(only(ev(100, 'payment', { customerId: 4, price: 0, tip: 120 })), t)).toBe('On the house  tip $1.20');
   });
 
+  it('drink_refused: "sent back" at the payment place, with the waste cost when the bar pays it', () => {
+    const p = only(ev(100, 'drink_refused', { customerId: 4, recipeId: 'screwdriver', grade: 'wrong', wasteCents: 0 }));
+    expect(p).toMatchObject({ kind: 'refused', anchor: 'payment', customerId: 4 });
+    expect(popupText(p, t)).toBe('Sent back! Make it again.');
+    expect(popupText(only(ev(100, 'drink_refused', { customerId: 4, recipeId: 'screwdriver', grade: 'bad', wasteCents: 31 })), t)).toBe('Sent back! Waste $0.31');
+  });
+
   it('mood_changed: an up or down mark at the mood bar', () => {
     const up = only(ev(100, 'mood_changed', { customerId: 2, from: 50, to: 75, cause: 'grade' }));
     const down = only(ev(100, 'mood_changed', { customerId: 2, from: 50, to: 48, cause: 'wait' }));

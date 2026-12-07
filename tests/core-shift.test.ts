@@ -49,6 +49,7 @@ describe('a full shift with no commands', () => {
       served: s.served,
       grades: s.grades,
       walkouts: s.walkouts,
+      refused: s.refused,
       incidents: s.incidents,
       spillCents: s.spillCents,
       wasteCents: s.wasteCents,

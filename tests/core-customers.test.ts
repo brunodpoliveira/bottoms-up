@@ -380,6 +380,14 @@ describe('decision (rule 11)', () => {
     expect(state.rng).toEqual(rngBefore);
   });
 
+  it('leaves done when queasy, with no random draw (Bruno, round 8)', () => {
+    const state = game(0);
+    seat(state, 0, { order: null, nextDecisionTick: 2000, mood: 90, drunkLevel: 'queasy', alcoholTenthsMl: rules.alcohol.queasyTenthsMl });
+    const rngBefore = { ...state.rng };
+    expect(names(tickAt(state, 2000, always))).toEqual(['customer_left']);
+    expect(state.rng).toEqual(rngBefore);
+  });
+
   it('leaves done in last call', () => {
     const state = game(0);
     state.phase = 'last_call';

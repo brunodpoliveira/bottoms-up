@@ -49,6 +49,7 @@ The pure shell modules are `layout.ts`, `input.ts`, `book.ts`, `units.ts`, `text
 | `garnish_added` | garnishId | core |
 | `drink_served` | customerId, recipeId, comp | core |
 | `drink_graded` | customerId, scorePct, grade, penalties[] | core |
+| `drink_refused` | customerId, recipeId, grade, wasteCents (Bruno, round 8) | core |
 | `mood_changed` | customerId, from, to, cause | core |
 | `payment` | customerId, price, tip | core |
 | `drunk_level_changed` | customerId, from, to | core |

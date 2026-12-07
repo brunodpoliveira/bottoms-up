@@ -1,5 +1,5 @@
 // The `serve` command: grade, mood, alcohol, payment and tip, free drink (GDD sections 7 and 8.2).
-// The order of the steps is fixed: grade, free drink mood, grade mood, payment, alcohol, next decision.
+// The order of the steps is fixed: grade, refusal, free drink mood, grade mood, payment, alcohol, next decision.
 
 import type { Recipe } from '../content/schema.ts';
 import type { GameEvent } from './contracts/events.ts';
@@ -7,7 +7,7 @@ import type { Customer, DrunkLevel, GameState, Grade, StepContext } from './cont
 import { addAlcohol, changeMood, scheduleNextDecision } from './customers.ts';
 import { emit, reject } from './emit.ts';
 import { alcoholOf, gradeDrink } from './grading.ts';
-import { takeGlass } from './station.ts';
+import { contentsCostCents, takeGlass } from './station.ts';
 
 /** The divisor of the tip formula: four factors in percent. */
 const TIP_DIVISOR = 100 ** 4;
@@ -43,6 +43,18 @@ export function serve(state: GameState, customerId: number, comp: boolean, ctx: 
   emit(state, events, 'drink_graded', { customerId, scorePct: result.scorePct, grade: result.grade, penalties: result.penalties });
   state.stats.served += 1;
   state.stats.grades[result.grade] += 1;
+
+  // Refusal (Bruno, round 8): the customer pushes back a drink they do not like. They do not pay and do not drink it.
+  // The order stays open, the grade still changes the mood, and a free drink stays unspent.
+  if (rules.refusal.grades.includes(result.grade)) {
+    const wasteCents = rules.refusal.wasteCost ? contentsCostCents(glass.contents, ctx) : 0;
+    state.stats.wasteCents += wasteCents;
+    state.cashCents -= wasteCents;
+    state.stats.refused += 1;
+    emit(state, events, 'drink_refused', { customerId, recipeId: recipe.id, grade: result.grade, wasteCents });
+    changeMood(state, customer, rules.mood.deltaByGrade[result.grade], 'drink', ctx, events);
+    return;
+  }
 
   // Step 3: the free drink.
   if (comp) {

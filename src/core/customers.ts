@@ -131,6 +131,8 @@ function decide(state: GameState, customer: Customer, ctx: StepContext, events: 
   const { reorder, mood, shift } = ctx.content.rules;
   const again =
     state.phase === 'open' &&
+    // A queasy customer orders no more drinks (Bruno, round 8).
+    customer.drunkLevel !== 'queasy' &&
     customer.mood >= reorder.minMood &&
     shift.menu.length > 0 &&
     chance(state.rng, reorder.chancePermille);
