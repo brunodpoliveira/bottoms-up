@@ -4,7 +4,7 @@
 import type { ContentBundle, Glass } from '../content/schema.ts';
 import { barMinute, DRUNK_LEVELS, GRADES, type Customer, type GameEvent, type GameState, type Grade, type StepContext } from '../core/index.ts';
 import {
-  BOOK_CLOSE, BOOK_DETAIL, BOOK_HEADER_H, BOOK_PANEL, BOOK_SEARCH, bookRegions, inBook, inside, recipeLines, shownRecipe, type BookState, type Rect,
+  BOOK_BACK, BOOK_CLOSE, BOOK_DETAIL, BOOK_PANEL, BOOK_SEARCH, bookRegions, inBook, inside, recipeLines, viewedRecipe, type BookState, type Rect,
 } from './book.ts';
 import { COLORS, ingredientColors, moodColor } from './colors.ts';
 import { popupLife, popupsFrom, popupText, VOMIT_LINES, type Popup } from './feedback.ts';
@@ -82,7 +82,7 @@ const HOVER = '#7fd1ff';
 const POPUP_BACK = '#141518';
 /** The colors of the free drink tag and the book panel. */
 const COMP_TAG = '#2f7d3a';
-const BOOK_BACK = '#2a2c31';
+const BOOK_BACK_COLOR = '#2a2c31';
 
 const GRADE_COLORS: Readonly<Record<Grade, string>> = {
   perfect: COLORS.moodHigh,
@@ -584,49 +584,43 @@ function drawBook(g: G, r: Renderer, v: View, book: BookState): void {
   const { t } = r;
   const recipes = r.ctx.content.recipes;
   const { x: px, y: py } = v.input.pointer;
-  box(g, BOOK_PANEL, BOOK_BACK, COLORS.panelEdge, 2);
-
-  // The header: the title, the clock (it runs while the book is open) and the close button.
-  font(g, 24, true);
-  label(g, t('book.title'), BOOK_PANEL.x + 16, BOOK_HEADER_H / 2, 220, COLORS.text);
-  font(g, 22, true);
-  label(g, formatClock(barMinute(v.state.tick, r.ctx)), BOOK_CLOSE.x - 16, BOOK_HEADER_H / 2, 120,
-    v.state.phase === 'open' ? COLORS.textDim : COLORS.spill, 'right');
+  box(g, BOOK_PANEL, BOOK_BACK_COLOR, COLORS.panelEdge, 2);
   drawButton(g, BOOK_CLOSE, t('book.close'));
+  if (inside(BOOK_CLOSE, px, py)) outline(g, BOOK_CLOSE);
 
-  // The search box. The query, or a hint while it is empty.
+  const viewed = viewedRecipe(recipes, book);
+  if (viewed !== null) {
+    // The recipe view: a back button, the name, then the lines. The bar stays in view while the player pours.
+    drawButton(g, BOOK_BACK, t('book.back'));
+    if (inside(BOOK_BACK, px, py)) outline(g, BOOK_BACK);
+    font(g, 20, true);
+    label(g, viewed.name, BOOK_BACK.x + BOOK_BACK.w + 12, BOOK_BACK.y + BOOK_BACK.h / 2, BOOK_CLOSE.x - BOOK_BACK.x - BOOK_BACK.w - 24, COLORS.accent);
+    const d = BOOK_DETAIL;
+    const lines = recipeLines(viewed, r.ctx.content, v.units, t);
+    const step = Math.min(26, Math.floor((d.h - 8) / Math.max(1, lines.length)));
+    font(g, 17);
+    lines.forEach((line, i) => label(g, line, d.x + 8, d.y + step / 2 + 4 + i * step, d.w - 16, COLORS.text));
+    return;
+  }
+
+  // The list view: the search box (the query, or a hint while it is empty) and the rows A to Z.
   box(g, BOOK_SEARCH, COLORS.moodBack, COLORS.accent, 2);
-  font(g, 20);
+  font(g, 18);
   const sx = BOOK_SEARCH.x + 12;
   const sy = BOOK_SEARCH.y + BOOK_SEARCH.h / 2;
   if (book.query === '') label(g, t('book.search-hint'), sx, sy, BOOK_SEARCH.w - 24, COLORS.textDim);
   else label(g, `${book.query}_`, sx, sy, BOOK_SEARCH.w - 24, COLORS.text);
-
-  // The A-Z list.
-  const shown = shownRecipe(recipes, book);
   const rows = bookRegions(recipes, book).filter((reg) => reg.kind === 'book-recipe');
+  if (rows.length === 0) {
+    font(g, 17);
+    label(g, t('book.none'), BOOK_DETAIL.x + 8, BOOK_DETAIL.y + 24, BOOK_DETAIL.w - 16, COLORS.textDim);
+  }
   for (const row of rows) {
-    const on = row.id === shown?.id;
-    box(g, row, on ? '#4b4630' : COLORS.panel, on ? COLORS.accent : COLORS.panelEdge, on ? 2 : 1);
-    font(g, 17, on);
-    label(g, r.recipeNames.get(row.id ?? '') ?? '', row.x + 12, row.y + row.h / 2, row.w - 24, on ? COLORS.pourHighlight : COLORS.text);
+    box(g, row, COLORS.panel, COLORS.panelEdge, 1);
+    font(g, 17);
+    label(g, r.recipeNames.get(row.id ?? '') ?? '', row.x + 12, row.y + row.h / 2, row.w - 24, COLORS.text);
     if (inside(row, px, py)) outline(g, row);
   }
-  if (inside(BOOK_CLOSE, px, py)) outline(g, BOOK_CLOSE);
-
-  // The lines of the shown recipe.
-  const d = BOOK_DETAIL;
-  if (shown === null) {
-    font(g, 17);
-    label(g, t('book.none'), BOOK_PANEL.x + 16, d.y + 24, BOOK_PANEL.w - 32, COLORS.textDim);
-  } else {
-    font(g, 20, true);
-    label(g, shown.name, d.x, d.y + 14, d.w, COLORS.accent);
-    font(g, 17);
-    recipeLines(shown, r.ctx.content, v.units, t).forEach((line, i) => label(g, line, d.x, d.y + 50 + i * 28, d.w, COLORS.text));
-  }
-  font(g, 13);
-  label(g, t('book.keys'), BOOK_PANEL.x + BOOK_PANEL.w / 2, LOGICAL_H - 18, BOOK_PANEL.w - 32, COLORS.textDim, 'center');
 }
 
 // ---------------------------------------------------------------- the summary screen

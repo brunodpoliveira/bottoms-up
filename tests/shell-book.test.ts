@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BOOK_PANEL, bookHit, bookKey, bookRegions, filterRecipes, inBook, openBook, QUERY_MAX, recipeLines, shownRecipe,
+  BOOK_PANEL, bookHit, bookKey, bookRegions, filterRecipes, inBook, openBook, QUERY_MAX, recipeLines, shownRecipe, viewedRecipe,
 } from '../src/shell/book.ts';
-import { LOGICAL_H, LOGICAL_W } from '../src/shell/layout.ts';
+import { computeLayout } from '../src/shell/layout.ts';
 import { makeText } from '../src/shell/text.ts';
 import { loadContext } from '../tools/content.ts';
 
@@ -55,31 +55,49 @@ describe('recipeLines', () => {
 });
 
 describe('the book overlay', () => {
-  it('covers at most the right 40 % of the screen', () => {
-    expect(BOOK_PANEL.x + BOOK_PANEL.w).toBe(LOGICAL_W);
-    expect(BOOK_PANEL.w).toBeLessThanOrEqual(LOGICAL_W * 0.4);
-    expect(inBook(BOOK_PANEL.x - 1, 300)).toBe(false);
-    expect(inBook(BOOK_PANEL.x, 300)).toBe(true);
+  it('covers no clickable region and no panel of the bar (playtest 2026-12-06)', () => {
+    const layout = computeLayout(content);
+    for (const reg of [...layout.regions, ...layout.panels]) {
+      const overlap = reg.x < BOOK_PANEL.x + BOOK_PANEL.w && BOOK_PANEL.x < reg.x + reg.w
+        && reg.y < BOOK_PANEL.y + BOOK_PANEL.h && BOOK_PANEL.y < reg.y + reg.h;
+      expect(overlap, `${reg.kind} ${reg.id ?? reg.index ?? ''}`).toBe(false);
+    }
+    expect(inBook(BOOK_PANEL.x - 1, BOOK_PANEL.y + 10)).toBe(false);
+    expect(inBook(BOOK_PANEL.x, BOOK_PANEL.y + 10)).toBe(true);
   });
 
-  it('has one row for each recipe A to Z, a search box and a close button, all inside the panel', () => {
+  it('lists every recipe A to Z with a search box and a close button, all inside the panel', () => {
     const regions = bookRegions(recipes, openBook());
     expect(regions.filter((r) => r.kind === 'book-recipe').map((r) => r.id)).toEqual(filterRecipes(recipes, '').map((r) => r.id));
     expect(regions.filter((r) => r.kind === 'book-close')).toHaveLength(1);
     expect(regions.filter((r) => r.kind === 'book-search')).toHaveLength(1);
     for (const r of regions) {
       expect(r.x).toBeGreaterThanOrEqual(BOOK_PANEL.x);
-      expect(r.x + r.w).toBeLessThanOrEqual(LOGICAL_W);
-      expect(r.y + r.h).toBeLessThanOrEqual(LOGICAL_H);
+      expect(r.y).toBeGreaterThanOrEqual(BOOK_PANEL.y);
+      expect(r.x + r.w).toBeLessThanOrEqual(BOOK_PANEL.x + BOOK_PANEL.w);
+      expect(r.y + r.h).toBeLessThanOrEqual(BOOK_PANEL.y + BOOK_PANEL.h);
       expect(Math.min(r.w, r.h)).toBeGreaterThanOrEqual(48);
     }
   });
 
+  it('shows one recipe after a click on its row or when the search leaves one match', () => {
+    expect(viewedRecipe(recipes, openBook())).toBeNull();
+    expect(viewedRecipe(recipes, { query: '', selected: 'screwdriver' })?.id).toBe('screwdriver');
+    expect(viewedRecipe(recipes, { query: 'scr', selected: null })?.id).toBe('screwdriver');
+    const regions = bookRegions(recipes, { query: '', selected: 'screwdriver' });
+    expect(regions.map((r) => r.kind).sort()).toEqual(['book-back', 'book-close']);
+  });
+
+  it('returns to the list on a key', () => {
+    expect(bookKey({ query: '', selected: 'screwdriver' }, 'g')).toEqual({ query: 'g', selected: null });
+    expect(bookKey({ query: 'g', selected: 'gin-and-tonic' }, 'Backspace')).toEqual({ query: '', selected: null });
+  });
+
   it('shows the rows of the filter only', () => {
-    const rows = bookRegions(recipes, { query: 'ton', selected: null }).filter((r) => r.kind === 'book-recipe');
-    expect(rows.map((r) => r.id)).toEqual(['gin-and-tonic']);
+    const rows = bookRegions(recipes, { query: 'i', selected: null }).filter((r) => r.kind === 'book-recipe');
+    expect(rows.map((r) => r.id)).toEqual(filterRecipes(recipes, 'i').map((r) => r.id));
     const row = rows[0]!;
-    expect(bookHit(recipes, { query: 'ton', selected: null }, row.x + 2, row.y + 2)?.id).toBe('gin-and-tonic');
+    expect(bookHit(recipes, { query: 'i', selected: null }, row.x + 2, row.y + 2)?.id).toBe(row.id);
   });
 
   it('shows the selected recipe, else the first in the list', () => {

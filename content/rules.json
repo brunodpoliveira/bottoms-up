@@ -19,10 +19,10 @@
     "penaltyPct": { "extraIngredient": 15, "wrongGlass": 20, "ice": 10, "method": 15, "garnish": 5 }
   },
   "mood": {
-    "startMin": 50,
-    "startMax": 70,
-    "graceTicks": 480,
-    "decayPerSecond": 2,
+    "startMin": 60,
+    "startMax": 80,
+    "graceTicks": 900,
+    "decayPerSecond": 1,
     "queasyDecayPerSecond": 1,
     "deltaByGrade": { "perfect": 25, "good": 15, "ok": 5, "bad": -15, "wrong": -35 },
     "comp": 20

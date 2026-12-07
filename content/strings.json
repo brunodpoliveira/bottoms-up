@@ -7,10 +7,8 @@
     "menu.on-the-house": "On the house",
     "menu.comp-used": "Already had a free one",
     "menu.armed": "ON THE HOUSE",
-    "book.title": "Recipe book",
     "book.close": "X",
-    "book.search-hint": "Type to search",
-    "book.keys": "Letters search. Backspace deletes. Esc closes.",
+    "book.search-hint": "Recipe book: type to search. Esc closes.",
     "book.none": "No recipe matches. Try fewer letters.",
     "book.glass": "Glass: {glass}",
     "book.ice": "Ice: {scoops} scoops",
@@ -104,6 +102,7 @@
     "grade.good": "Good",
     "grade.ok": "OK",
     "grade.bad": "Bad",
-    "grade.wrong": "Wrong order"
+    "grade.wrong": "Wrong order",
+    "book.back": "<"
   }
 }

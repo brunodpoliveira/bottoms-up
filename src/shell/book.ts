@@ -3,7 +3,6 @@
 
 import type { ContentBundle, Recipe } from '../content/schema.ts';
 import type { Units } from './hook.ts';
-import { LOGICAL_H, LOGICAL_W } from './layout.ts';
 import type { Text } from './text.ts';
 import { formatAmount } from './units.ts';
 
@@ -47,7 +46,7 @@ export function recipeLines(recipe: Recipe, content: ContentBundle, units: Units
 
 // ---------------------------------------------------------------- the overlay layout
 
-export type BookKind = 'book-close' | 'book-search' | 'book-recipe';
+export type BookKind = 'book-close' | 'book-search' | 'book-recipe' | 'book-back';
 
 export interface BookRegion {
   readonly kind: BookKind;
@@ -59,31 +58,52 @@ export interface BookRegion {
   readonly h: number;
 }
 
-/** The book covers the right 40 % of the screen. Clicks outside it reach the bar. */
-export const BOOK_PANEL = { x: LOGICAL_W - Math.floor(LOGICAL_W * 0.4), y: 0, w: Math.floor(LOGICAL_W * 0.4), h: LOGICAL_H } as const;
+/**
+ * The book sits in the empty area left of the mat (Bruno's playtest, 2026-12-06: the old right-side book hid
+ * the contents panel and 3 bottles). It covers no clickable region and no panel of the bar.
+ * Two views: the list (search box and recipe names in 2 columns) and one recipe (its lines and a back button).
+ */
+export const BOOK_PANEL = { x: 16, y: 240, w: 488, h: 216 } as const;
 
-const PAD = 16;
+const PAD = 8;
+const BTN = 48;
 const ROW_H = 48;
-const ROW_GAP = 4;
-const LIST_W = 200;
-export const BOOK_HEADER_H = 64;
-export const BOOK_SEARCH = { x: BOOK_PANEL.x + PAD, y: BOOK_HEADER_H + 8, w: BOOK_PANEL.w - 2 * PAD, h: 48 } as const;
-export const BOOK_CLOSE = { x: BOOK_PANEL.x + BOOK_PANEL.w - PAD - 48, y: 8, w: 48, h: 48 } as const;
-const LIST_Y = BOOK_SEARCH.y + BOOK_SEARCH.h + 16;
-/** The strip at the bottom of the book for the key hint. */
-const FOOT_H = 40;
-/** The box of the lines of the shown recipe, right of the list. */
-export const BOOK_DETAIL = { x: BOOK_PANEL.x + PAD + LIST_W + PAD, y: LIST_Y, w: BOOK_PANEL.w - 3 * PAD - LIST_W, h: LOGICAL_H - LIST_Y - FOOT_H } as const;
-/** The most rows that the list shows. */
-export const BOOK_ROWS = Math.floor((LOGICAL_H - LIST_Y - FOOT_H + ROW_GAP) / (ROW_H + ROW_GAP));
+const GAP = 4;
+const COLS = 2;
+const TOP_Y = BOOK_PANEL.y + PAD;
+const BODY_Y = TOP_Y + BTN + GAP;
+const BODY_H = BOOK_PANEL.y + BOOK_PANEL.h - BODY_Y;
+const COL_W = Math.floor((BOOK_PANEL.w - 2 * PAD - (COLS - 1) * GAP) / COLS);
+export const BOOK_CLOSE = { x: BOOK_PANEL.x + BOOK_PANEL.w - PAD - BTN, y: TOP_Y, w: BTN, h: BTN } as const;
+export const BOOK_SEARCH = { x: BOOK_PANEL.x + PAD, y: TOP_Y, w: BOOK_CLOSE.x - GAP - BOOK_PANEL.x - PAD, h: BTN } as const;
+/** The back button of the recipe view, at the place of the search box. */
+export const BOOK_BACK = { x: BOOK_PANEL.x + PAD, y: TOP_Y, w: BTN, h: BTN } as const;
+/** The box of the lines of the shown recipe. */
+export const BOOK_DETAIL = { x: BOOK_PANEL.x + PAD, y: BODY_Y, w: BOOK_PANEL.w - 2 * PAD, h: BODY_H - PAD / 2 } as const;
+/** The most rows that the list shows: 2 columns. */
+export const BOOK_ROWS = COLS * Math.floor((BODY_H + GAP) / (ROW_H + GAP));
 
-/** The clickable regions of the open book: close, the search box and one row for each shown recipe. */
+/** The recipe of the recipe view, or null in the list view. One match of the search opens it too. */
+export function viewedRecipe(recipes: readonly Recipe[], book: BookState): Recipe | null {
+  const list = filterRecipes(recipes, book.query);
+  const picked = list.find((r) => r.id === book.selected);
+  if (picked) return picked;
+  return list.length === 1 && book.query !== '' ? list[0]! : null;
+}
+
+/** The clickable regions of the open book. List view: close, search, one row for each shown recipe. Recipe view: close, back. */
 export function bookRegions(recipes: readonly Recipe[], book: BookState): BookRegion[] {
+  if (viewedRecipe(recipes, book) !== null) {
+    return [{ kind: 'book-close', ...BOOK_CLOSE }, { kind: 'book-back', ...BOOK_BACK }];
+  }
   const rows = filterRecipes(recipes, book.query).slice(0, BOOK_ROWS);
   return [
     { kind: 'book-close', ...BOOK_CLOSE },
     { kind: 'book-search', ...BOOK_SEARCH },
-    ...rows.map((r, i): BookRegion => ({ kind: 'book-recipe', id: r.id, x: BOOK_PANEL.x + PAD, y: LIST_Y + i * (ROW_H + ROW_GAP), w: LIST_W, h: ROW_H })),
+    ...rows.map((r, i): BookRegion => ({
+      kind: 'book-recipe', id: r.id,
+      x: BOOK_PANEL.x + PAD + (i % COLS) * (COL_W + GAP), y: BODY_Y + Math.floor(i / COLS) * (ROW_H + GAP), w: COL_W, h: ROW_H,
+    })),
   ];
 }
 
@@ -114,14 +134,14 @@ export function shownRecipe(recipes: readonly Recipe[], book: BookState): Recipe
   return list.find((r) => r.id === book.selected) ?? list[0] ?? null;
 }
 
-/** The book after one key, or null when the key does nothing in the book. */
+/** The book after one key, or null when the key does nothing in the book. A key returns to the list view. */
 export function bookKey(book: BookState, key: string): BookState | null {
-  if (key === 'Backspace') return { ...book, query: book.query.slice(0, -1) };
+  if (key === 'Backspace') return { query: book.query.slice(0, -1), selected: null };
   if (key.length === 1 && /^[a-z0-9 ]$/i.test(key)) {
     if (book.query.length >= QUERY_MAX) return book;
     // A leading space finds nothing new. Ignore it.
     if (key === ' ' && book.query.length === 0) return book;
-    return { ...book, query: book.query + key };
+    return { query: book.query + key, selected: null };
   }
   return null;
 }

@@ -202,11 +202,11 @@ describe('waiting (rule 3)', () => {
     expect(tickAt(state, 1000)).toEqual([]);
     expect(tickAt(state, 1030)).toEqual([]);
     expect(tickAt(state, 1060)).toEqual([
-      { time: 1060, name: 'mood_changed', detail: { customerId: c.id, from: 60, to: 58, cause: 'waiting' } },
+      { time: 1060, name: 'mood_changed', detail: { customerId: c.id, from: 60, to: 60 - rules.mood.decayPerSecond, cause: 'waiting' } },
     ]);
     expect(tickAt(state, 1061)).toEqual([]);
     tickAt(state, 1120);
-    expect(c.mood).toBe(56);
+    expect(c.mood).toBe(60 - 2 * rules.mood.decayPerSecond);
   });
 
   it('does not lower the mood of a customer with no open order', () => {
@@ -321,7 +321,7 @@ describe('changeMood (rule 8)', () => {
 
   it('lets a waiting customer leave angry at mood 0 and frees the spot (rules 3, 8 and 9)', () => {
     const state = game(0);
-    const c = seat(state, 0, { mood: 2, graceUntilTick: 0 });
+    const c = seat(state, 0, { mood: rules.mood.decayPerSecond, graceUntilTick: 0 });
     const events = tickAt(state, 60);
     expect(names(events)).toEqual(['mood_changed', 'customer_left']);
     expect(events[1]!.detail).toEqual({ customerId: c.id, reason: 'angry' });

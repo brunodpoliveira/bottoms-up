@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createGame, snapshot, type Customer, type GameState, type StepContext } from '../src/core/index.ts';
 import { handleInput, initialInput, menuRegions, type InputEvent, type InputState } from '../src/shell/input.ts';
 import { computeLayout, type Region } from '../src/shell/layout.ts';
-import { bookRegions, inBook } from '../src/shell/book.ts';
+import { BOOK_PANEL, bookRegions, inBook } from '../src/shell/book.ts';
 import { loadContext } from '../tools/content.ts';
 
 const ctx: StepContext = loadContext();
@@ -367,11 +367,13 @@ describe('the recipe book', () => {
     expect(r.input.book).not.toBeNull();
   });
 
-  it('keeps the bar under the book from the clicks', () => {
-    // The units button is under the book. A click there does not toggle the units.
-    const units = at('units');
-    expect(inBook(units.x + 1, units.y + 1)).toBe(true);
-    const r = runBook(game(), [down(units)], open());
+  it('gives nothing on a click on an empty part of the book', () => {
+    // The book covers no bar region (playtest 2026-12-06). Its empty parts take the click.
+    const x = BOOK_PANEL.x + BOOK_PANEL.w - 10;
+    const y = BOOK_PANEL.y + BOOK_PANEL.h - 6;
+    expect(inBook(x, y)).toBe(true);
+    const r = runBook(game(), [{ type: 'down', button: 0, x, y }], open());
+    expect(r.commands).toEqual([]);
     expect(r.ui).toEqual([]);
     expect(r.input.book).not.toBeNull();
   });
@@ -385,13 +387,12 @@ describe('the recipe book', () => {
   it('serves nobody on a drop of the glass on the book', () => {
     const g = game((s) => {
       withGlass(s);
-      seat(s, 2);
+      seat(s, 0);
     });
-    const spot = at('customer', 2);
-    // The right edge of spot 2 is under the book.
-    const x = spot.x + spot.w - 2;
-    expect(inBook(x, spot.y + 10)).toBe(true);
-    const r = runBook(g, [down(at('mat')), { type: 'up', button: 0, x, y: spot.y + 10 }], open());
+    const x = BOOK_PANEL.x + 20;
+    const y = BOOK_PANEL.y + BOOK_PANEL.h - 6;
+    expect(inBook(x, y)).toBe(true);
+    const r = runBook(g, [down(at('mat')), { type: 'up', button: 0, x, y }], open());
     expect(r.commands).toEqual([]);
   });
 

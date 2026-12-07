@@ -136,6 +136,7 @@ function onBookDown(input: InputState, book: BookState, button: number, x: numbe
   const hit = bookHit(recipes, book, x, y);
   if (hit?.kind === 'book-close') return result({ ...input, book: null }, [], ['close']);
   if (hit?.kind === 'book-recipe' && hit.id !== undefined) return result({ ...input, book: { ...book, selected: hit.id } });
+  if (hit?.kind === 'book-back') return result({ ...input, book: { query: '', selected: null } });
   return result(input);
 }
 
