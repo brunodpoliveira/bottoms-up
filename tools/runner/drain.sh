@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs ticks with the night settings until the queue is empty or blocked. For a run that Bruno starts by day.
 #   tools/runner/drain.sh [max hours, default 8]
-# Start two of them for two slots. Each tick still applies the disk gate, the token cap and queue/PAUSE.
+# Start two of them for two slots. Each tick still applies the disk gate and queue/PAUSE.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO"
@@ -16,7 +16,6 @@ while (( $(date +%s) < end )); do
   if grep -q "no ready task" <<<"$out" && (( $(count doing) == 0 )); then
     echo "[$(date -Is)] drain: tasks wait in todo/, but none is ready (a failed depend?)"; exit 0
   fi
-  if grep -q "cap is" <<<"$out"; then echo "[$(date -Is)] drain: token cap reached"; exit 0; fi
   grep -q "starts:" <<<"$out" || sleep 30
 done
 echo "[$(date -Is)] drain: time limit"

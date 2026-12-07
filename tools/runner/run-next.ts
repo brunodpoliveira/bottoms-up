@@ -276,10 +276,7 @@ function gatesOk(): string | null {
   const disk = freeDiskGb(REPO);
   if (disk < RUNNER_LIMITS.minFreeDiskGb) return `free disk ${disk.toFixed(1)} GB is under ${RUNNER_LIMITS.minFreeDiskGb} GB`;
   if (ram < minRam) return `free RAM ${ram.toFixed(1)} GB is under ${minRam} GB (${night ? 'night' : 'day'})`;
-  const used = tokensSince(readLedger(), windowStart(new Date()));
-  if (used >= RUNNER_LIMITS.tokenCapPerWindow) {
-    return `${(used / 1e6).toFixed(1)} M tokens used since ${windowStart(new Date()).toLocaleString()}, the cap is ${RUNNER_LIMITS.tokenCapPerWindow / 1e6} M`;
-  }
+  // No token cap: Bruno removed it on 2026-12-06 (round 6). The ledger still records the usage.
   return null;
 }
 
@@ -560,7 +557,7 @@ function status(): number {
     console.log(`${s.padEnd(7)} ${tasks.map((t) => t.meta.id).join(', ') || '-'}${broken.length ? ` (+${broken.length} broken)` : ''}`);
   }
   const used = tokensSince(readLedger(), windowStart(new Date()));
-  console.log(`tokens  ${(used / 1e6).toFixed(2)} M of ${RUNNER_LIMITS.tokenCapPerWindow / 1e6} M since ${windowStart(new Date()).toLocaleString()}`);
+  console.log(`tokens  ${(used / 1e6).toFixed(2)} M since ${windowStart(new Date()).toLocaleString()} (no cap)`);
   console.log(`window  ${isNight(new Date()) ? 'night' : 'day'}. Paused: ${existsSync(join(QUEUE, 'PAUSE')) ? 'yes' : 'no'}`);
   return 0;
 }

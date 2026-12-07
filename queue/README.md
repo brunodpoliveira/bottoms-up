@@ -35,7 +35,7 @@ The runner takes one task from `todo/`, builds it in a git worktree with `claude
 
 ## One task, step by step
 
-1. Check `PAUSE`, free disk (10 GB), free RAM (6 GB by day, 3 GB at night) and the token cap (20 M tokens for each window, 07:00-23:00 and 23:00-07:00).
+1. Check `PAUSE`, free disk (10 GB) and free RAM (6 GB by day, 3 GB at night). There is no token cap (Bruno, round 6). `runs/runner-tokens.jsonl` records the usage.
 2. Under the queue lock: recover stale tasks in `doing/`, fail broken files and tasks with questions, pick one task, move it to `doing/`.
 3. Make the worktree `~/worktrees/bottoms-up/<id>` on branch `task/<id>`, then `pnpm install --offline`.
 4. Start the builder: `claude -p` with `acceptEdits`, a fixed tool list, no MCP servers and a hard time limit (`timeout_min`).

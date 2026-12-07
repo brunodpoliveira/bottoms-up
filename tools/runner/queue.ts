@@ -118,7 +118,7 @@ export function isNight(now: Date): boolean {
   return h >= NIGHT_START_HOUR || h < NIGHT_END_HOUR;
 }
 
-/** The start of the current window: 07:00 for the day window, 23:00 for the night window. */
+/** The start of the current window: 07:00 for the day window, 23:00 for the night window. The status shows the token usage since then. */
 export function windowStart(now: Date): Date {
   const d = new Date(now);
   d.setMinutes(0, 0, 0);
@@ -135,8 +135,6 @@ export const RUNNER_LIMITS = {
   day: { slots: 1, minFreeRamGb: 6 },
   night: { slots: 2, minFreeRamGb: 3 },
   minFreeDiskGb: 10,
-  /** Bruno, round 4: 20 M tokens a night. The day window uses the same cap (decided by agent). */
-  tokenCapPerWindow: 20_000_000,
 } as const;
 
 // --- Token usage -----------------------------------------------------------

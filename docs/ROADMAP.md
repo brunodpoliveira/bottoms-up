@@ -50,7 +50,7 @@ Draft 0.2, 2026-12-06. Bruno's answers of round 5 (`docs/RULINGS.md`) set the te
 
 ## Time
 
-- A runner task takes 8 to 65 minutes and 2 to 14 M tokens. The cap of 20 M tokens a window gives about 3 to 5 tasks for each window.
+- A runner task takes 8 to 65 minutes and 2 to 14 M tokens. There is no token cap. The day window runs 1 task at a time, the night window 2.
 - Phase 1: about 1 day after Bruno's notes.
 - Phase 2: about 6 tasks, so 2 to 3 days of runner time, plus Bruno's playtests.
 - Phase 3: about 10 to 15 tasks, so 4 to 6 days of runner time, plus the RFab jobs and Bruno's choices.
