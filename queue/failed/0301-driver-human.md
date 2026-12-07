@@ -64,3 +64,11 @@ Read first: `docs/CONTRACT.md` sections 2 and 7, `docs/GDD.md` sections 4, 5 and
 ## Open questions
 
 - Leave empty if none. If a question is open, the runner does not start this task.
+
+## Runner report (2026-12-07T01:01:39.625Z)
+
+- Result: FAILED
+- Reason: proof failed: "pnpm verify" (exit 1), see proof-5.log
+- Run folder: runs/task-0301-driver-human/20261206-213517
+- Time: 26.3 min. Tokens: 5.70 M.
+- The branch task/0301-driver-human stays for review.
