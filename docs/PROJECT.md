@@ -63,7 +63,7 @@ The intake answers. Every later document reads its values from here. The source 
 | M1 | Overnight runner and queue | done 2026-12-06. Bruno had the timer installed on 2026-12-06. |
 | M2 | Core of the first slice: pour, glasses, recipes, grading, customers, mood, tips, shift | done 2026-12-06. Tasks 0101-0106 merged. The bot plays seeds 1-10: 21-23 drinks each, all perfect. |
 | M3 | Shell of the first slice: greybox bar on Canvas, mouse input, `bu shots`, `bu perf` | done 2026-12-06. Tasks 0201-0203 merged. The lead played one shift by hand in the browser. |
-| M4 | Real-input driver, seed sweep and tuning (first slice done) | contract done 2026-12-06. Task 0301 in the queue. Tuning waits for Bruno's playtest notes. |
+| M4 | Real-input driver, seed sweep and tuning (first slice done) | 0301 done 2026-12-06: 3 skill levels, 20 seeds each, CLEAN. Tuning (M4b) waits for Bruno's playtest notes. |
 
 ## Decided by agent
 - 6 GB RAM kept free for Bruno: he runs heavy tools on the same PC.

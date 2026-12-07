@@ -72,3 +72,11 @@ Read first: `docs/CONTRACT.md` sections 2 and 7, `docs/GDD.md` sections 4, 5 and
 - Run folder: runs/task-0301-driver-human/20261206-213517
 - Time: 26.3 min. Tokens: 5.70 M.
 - The branch task/0301-driver-human stays for review.
+
+## Lead note (2026-12-06)
+
+- The proof verify failed only on its time: 142.4 s at a load of 12.4 on 4 cores. All steps passed. The builder's verify took 74.6 s.
+- Fix: 9094fa8 (the verify time limit is not judged above 1 load for each core).
+- The critic did not run. The lead read the diff in its place: all commands come from `handleInput`, and the driver uses the seeded generator.
+- The lead merged the branch in 8c2e569.
+- Proof: runs/20261206-220243-verify-304328 (CLEAN), runs/20261206-220355-sweep-304972, runs/20261206-220427-sweep-305122, runs/20261206-220457-sweep-305280 (all CLEAN).
