@@ -42,7 +42,7 @@ The intake answers. Every later document reads its values from here. The source 
 
 ## Process
 - Branch rule: commit to main directly (Bruno, round 3). Interactive sessions commit when the task works, by Bruno's global rule. Runner tasks work in a worktree and the runner merges to main only when `verify` is CLEAN and the critic passes.
-- Push / PR / deploy: the remote is the private repo `brunodpoliveira/bottoms-up`. Push only when Bruno says so. No pull requests and no deploy unless Bruno asks.
+- Push / PR / deploy: the remote is the public repo `brunodpoliveira/bottoms-up` (public since 2026-12-06, Bruno). Push only when Bruno says so. No pull requests and no deploy unless Bruno asks.
 - Token limit: none (Bruno, round 6, 2026-12-06). The runner records the token usage from the `claude -p` JSON output in `runs/runner-tokens.jsonl`. The status shows the usage of the current window.
 - Report channel: `runs/NIGHT-REPORT.md` for the runner, and the agent's final report in chat (decided by agent).
 - Runner worktrees: `~/worktrees/bottoms-up/`, outside MEGA, so MEGA does not sync them (decided by agent).
