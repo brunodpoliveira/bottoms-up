@@ -68,7 +68,7 @@ Add an event here before code emits it.
 |---|---|---|
 | Core step, 99th percentile, warm-up of 60 ticks left out | 0.5 ms | `pnpm bu run` (`stepMsP99`). A timing failure runs again, up to 3 runs in total. It counts only if all 3 fail. Not judged while the 1-minute load is above the core count (`timingJudged: false` in the summary). |
 | Shell frame time, 95th percentile | 16.7 ms | `pnpm bu perf` |
-| `verify` | 2 min | `pnpm verify` prints its time |
+| `verify` | 2 min | `pnpm verify` prints its time. Not judged while the 1-minute load is above the core count (`budgetJudged: false`). |
 | `verify --changed` | 30 s | `pnpm verify --changed` prints its time |
 
 ## 5. Machine budget

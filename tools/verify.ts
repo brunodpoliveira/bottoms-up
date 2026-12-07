@@ -9,7 +9,7 @@ import { SCENARIOS } from '../src/drivers/index.ts';
 import { loadAndCheckContent } from './content.ts';
 import { applyGates } from './lib/gate.ts';
 import { makeRunFolder, writeJson } from './lib/runfolder.ts';
-import { runAndRecord } from './lib/scenario-run.ts';
+import { runAndRecord, timingJudged } from './lib/scenario-run.ts';
 
 const VERIFY_BUDGET_S = { full: 120, changed: 30 };
 /** A step that runs longer than this is hung. It is killed and counts as a failure. */
@@ -90,12 +90,14 @@ for (const scenario of SCENARIOS) {
 const totalS = (performance.now() - t0) / 1000;
 const budget = changedMode ? VERIFY_BUDGET_S.changed : VERIFY_BUDGET_S.full;
 const failures = steps.filter((s) => !s.ok).map((s) => `${s.name}: ${s.detail}`);
-if (totalS > budget) failures.push(`verify took ${totalS.toFixed(1)} s, over the ${budget} s budget`);
+// Under a load above the core count, other jobs set the time (0301: 142 s at load 12.4, 75 s on a quieter PC).
+const budgetJudged = timingJudged();
+if (budgetJudged && totalS > budget) failures.push(`verify took ${totalS.toFixed(1)} s, over the ${budget} s budget`);
 const clean = failures.length === 0;
 
 writeJson(join(dir, 'summary.json'), {
   clean, mode: changedMode ? 'verify-changed' : 'verify', seconds: Number(totalS.toFixed(1)),
-  steps, scenarioRuns, failures,
+  budgetS: budget, budgetJudged, steps, scenarioRuns, failures,
 });
 console.log(`${clean ? 'CLEAN' : 'DIRTY'} ${dir} (${totalS.toFixed(1)} s)`);
 process.exitCode = clean ? 0 : 1;
